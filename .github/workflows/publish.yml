@@ -1,0 +1,55 @@
+name: publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'sdk/**'
+      - 'tools/**'
+      - 'schema/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Validate
+        run: pwsh tools/validate.ps1
+
+      - name: Package
+        run: pwsh tools/package.ps1
+
+      - name: Publish GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pwsh tools/publish-release.ps1 -Repo '${{ github.repository }}'
+
+      - name: Update index.json
+        run: pwsh tools/update-index.ps1 -Repo '${{ github.repository }}'
+
+      - name: Commit index.json
+        run: |
+          if git diff --quiet -- index.json; then
+            echo "index.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git commit -m "chore: update index.json"
+          git push

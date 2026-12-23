@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Feiyudevs/MiHomeHub-Plugins/main/schema/manifest.schema.json",
+  "title": "MiHomeHub 品牌插件清单",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "id", "name", "description", "author", "version", "license",
+    "minHostVersion", "sdkVersion", "didPrefix", "assembly", "entry",
+    "categories", "confirmation", "auth", "permissions"
+  ],
+  "properties": {
+    "schema": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,23}$",
+      "description": "插件 id，小写字母数字与连字符，同时是目录名与 did 前缀去掉冒号"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "license": { "const": "GPL-3.0-only" },
+    "minHostVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "sdkVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "didPrefix": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:$" },
+    "assembly": { "type": "string", "pattern": "\\.dll$" },
+    "entry": { "type": "string", "minLength": 1 },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "ac", "washer", "dryer", "oven", "vacuum", "mopping-machine", "refrigerator",
+          "lamp", "water-heater", "dishwasher", "air-purifier", "humidifier", "dehumidifier",
+          "feeder", "curtain", "sensor", "switch", "other"
+        ]
+      }
+    },
+    "confirmation": {
+      "type": "boolean",
+      "description": "局域网零配置发现的品牌：扫到的设备需用户确认「添加」后才接入"
+    },
+    "auth": {
+      "type": "array",
+      "description": "声明式凭据表单；空数组表示无需登录",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "type", "label"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$" },
+          "type": { "type": "string", "enum": ["text", "password", "token", "select", "qr"] },
+          "label": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "required": { "type": "boolean" },
+          "placeholder": { "type": "string", "maxLength": 64 },
+          "help": { "type": "string", "maxLength": 120 },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "label"],
+              "properties": {
+                "value": { "type": "string" },
+                "label": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(lan:(broadcast|udp:\\d{1,5}|tcp:\\d{1,5}|mdns)|cloud:[a-z0-9.-]+|storage)$"
+      }
+    }
+  }
+}

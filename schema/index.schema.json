@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Feiyudevs/MiHomeHub-Plugins/main/schema/index.schema.json",
+  "title": "MiHomeHub 插件市场索引",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generatedAt", "revoked", "plugins"],
+  "properties": {
+    "schema": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "revoked": {
+      "type": "array",
+      "description": "已下架插件 id；客户端刷新后禁用并提示卸载",
+      "items": { "type": "string" }
+    },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "name", "description", "author", "version", "license",
+          "minHostVersion", "sdkVersion", "didPrefix", "categories",
+          "confirmation", "auth", "permissions", "downloadUrl", "sha256",
+          "size", "tag", "releasedAt", "source"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "author": { "type": "string" },
+          "version": { "type": "string" },
+          "license": { "type": "string" },
+          "minHostVersion": { "type": "string" },
+          "sdkVersion": { "type": "string" },
+          "didPrefix": { "type": "string" },
+          "categories": { "type": "array", "items": { "type": "string" } },
+          "confirmation": { "type": "boolean" },
+          "auth": { "type": "array" },
+          "permissions": { "type": "array", "items": { "type": "string" } },
+          "downloadUrl": { "type": "string", "format": "uri" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "size": { "type": "integer", "minimum": 1 },
+          "tag": { "type": "string" },
+          "releasedAt": { "type": "string", "format": "date-time" },
+          "source": { "type": "string", "enum": ["official"] }
+        }
+      }
+    }
+  }
+}

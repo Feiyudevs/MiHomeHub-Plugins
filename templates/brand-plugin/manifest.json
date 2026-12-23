@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "mybrand",
+  "name": "我的品牌",
+  "description": "一句话说明支持哪些品类与接入方式",
+  "author": "your-github-name",
+  "version": "0.1.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.2.0",
+  "sdkVersion": "1.0.0",
+  "didPrefix": "mybrand:",
+  "assembly": "MiHomeHub.Plugin.MyBrand.dll",
+  "entry": "MiHomeHub.Plugin.MyBrand.MyBrandPlugin",
+  "categories": ["ac"],
+  "confirmation": false,
+  "auth": [],
+  "permissions": ["lan:broadcast", "lan:udp:7000"]
+}
