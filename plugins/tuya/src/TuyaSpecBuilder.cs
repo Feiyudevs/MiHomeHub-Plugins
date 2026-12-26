@@ -188,13 +188,13 @@ public sealed class TuyaLayout
 /// </summary>
 public static class TuyaSpecBuilder
 {
-    public const string LightSpecType = ThirdPartyProjection.TuyaLightSpecType;
-    public const string SwitchSpecType = ThirdPartyProjection.TuyaSwitchSpecType;
-    public const string OutletSpecType = ThirdPartyProjection.TuyaOutletSpecType;
-    public const string AcSpecType = ThirdPartyProjection.TuyaAcSpecType;
-    public const string PurifierSpecType = ThirdPartyProjection.TuyaPurifierSpecType;
-    public const string FanSpecType = ThirdPartyProjection.TuyaFanSpecType;
-    public const string FeederSpecType = ThirdPartyProjection.TuyaFeederSpecType;
+    public const string LightSpecType = "urn:miot-spec-v2:device:light:0000A001:tuya:1";
+    public const string SwitchSpecType = "urn:miot-spec-v2:device:switch:0000A003:tuya:1";
+    public const string OutletSpecType = "urn:miot-spec-v2:device:outlet:0000A00A:tuya:1";
+    public const string AcSpecType = "urn:miot-spec-v2:device:air-conditioner:0000A0B6:tuya:1";
+    public const string PurifierSpecType = "urn:miot-spec-v2:device:air-purifier:0000A007:tuya:1";
+    public const string FanSpecType = "urn:miot-spec-v2:device:fan:0000A005:tuya:1";
+    public const string FeederSpecType = "urn:miot-spec-v2:device:pet-feeder:0000A03E:tuya:1";
 
     /// <summary>
     /// 涂鸦品类码 → 本地归类（走 <see cref="TuyaDeviceCatalog"/>，覆盖官方标准品类表）。
@@ -283,7 +283,7 @@ public static class TuyaSpecBuilder
     /// 方案里没覆盖到的功能点不再自动补通用控件（否则会和 AI 分组重复）；
     /// 未校验/不合法的字段直接跳过。
     /// </summary>
-    public static TuyaLayout ApplyAiPanel(TuyaLayout source, ThirdPartyAiPanelPlan plan)
+    public static TuyaLayout ApplyAiPanel(TuyaLayout source, PluginAiPanelPlan plan)
     {
         var layout = new TuyaLayout
         {
@@ -339,7 +339,7 @@ public static class TuyaSpecBuilder
                 case "enum" when def.Range.Count > 0:
                 {
                     var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var option in item.Options ?? new List<ThirdPartyAiPanelOption>())
+                    foreach (var option in item.Options ?? new List<PluginAiPanelOption>())
                     {
                         var value = (option?.Value ?? "").Trim();
                         if (value.Length > 0 && !string.IsNullOrWhiteSpace(option?.Label))
@@ -434,7 +434,7 @@ public static class TuyaSpecBuilder
     /// 功能点 + 状态点表 → 通用协议字段表，交给 AI 起中文名、分组、挑控件形态。
     /// 当前值只作提示，不参与缓存签名。
     /// </summary>
-    public static ThirdPartyProtocolSheet? BuildProtocolSheet(
+    public static PluginProtocolSheet? BuildProtocolSheet(
         TuyaLayout layout,
         ThirdPartyDevice device,
         IReadOnlyDictionary<string, JsonNode?>? status)
@@ -442,7 +442,7 @@ public static class TuyaSpecBuilder
         if (!HasUsefulAiFields(layout)) return null;
 
         var statuses = status ?? new Dictionary<string, JsonNode?>();
-        var fields = new Dictionary<string, ThirdPartyFieldInfo>(StringComparer.OrdinalIgnoreCase);
+        var fields = new Dictionary<string, PluginFieldInfo>(StringComparer.OrdinalIgnoreCase);
         foreach (var function in layout.Functions.Values)
             fields[function.Code] = ToAiField(function, writable: true, statuses.GetValueOrDefault(function.Code));
         foreach (var state in layout.Statuses.Values)
@@ -456,7 +456,7 @@ public static class TuyaSpecBuilder
             fields[state.Code] = ToAiField(state, writable: false, current);
         }
 
-        return new ThirdPartyProtocolSheet
+        return new PluginProtocolSheet
         {
             Brand = "tuya",
             BrandLabel = "涂鸦",
@@ -479,7 +479,7 @@ public static class TuyaSpecBuilder
         };
     }
 
-    private static ThirdPartyFieldInfo ToAiField(
+    private static PluginFieldInfo ToAiField(
         TuyaFunction function, bool writable, JsonNode? current)
     {
         var type = function.Type.ToLowerInvariant();
@@ -491,7 +491,7 @@ public static class TuyaSpecBuilder
             "string" => "text",
             _ => "raw",
         };
-        return new ThirdPartyFieldInfo
+        return new PluginFieldInfo
         {
             Key = function.Code,
             Name = function.Code,

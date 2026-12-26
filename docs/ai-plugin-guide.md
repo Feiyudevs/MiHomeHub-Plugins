@@ -125,9 +125,11 @@ pwsh tools/validate.ps1   # 清单 + 权限白名单 + 禁用 API 扫描（JS �
 pwsh tools/package.ps1    # 打出 artifacts/packages/*.mhplugin（manifest.json + index.js + README + LICENSE）
 ```
 
-试装两种方式：
+试装几种方式，从简到繁任选：
 
-- **调试阶段（最快）**：AI 设置 `MIHOMEHUB_PLUGIN_DEV_DIR` 指向 `plugins` 目录（或单个插件目录），启动 MiHomeHub 后「插件」页最前面就会出现标「本地调试」的插件；AI 改完 `index.js` 保存后，点一下「重新加载」立即生效，不用编译、不用打包也不用索引。
+- **手动放插件文件夹（最省事）**：把整个 `plugins/<id>/` 文件夹复制到 `%APPDATA%\Feiyu\MiHomeHub\plugins\<id>\<版本号>\`，重启 MiHomeHub 后「接入设置 → 插件」里就会出现；改完 `index.js` 覆盖过去点「重新加载」或重启即可。
+- **手动压缩成 zip 导入**：把插件文件夹（`manifest.json` + `index.js` 等）压成 `.zip`（后缀 `.zip` / `.mhplugin` 均可，整文件夹带一层目录也认），在「接入设置 → 插件 → 从文件安装」里选中即可。
+- **调试阶段（AI 一条命令，最快）**：AI 设置 `MIHOMEHUB_PLUGIN_DEV_DIR` 指向 `plugins` 目录（或单个插件目录），启动 MiHomeHub 后「插件」页最前面就会出现标「本地调试」的插件；AI 改完 `index.js` 保存后，点一下「重新加载」立即生效，不用编译、不用打包也不用索引。
 - **上架前完整验证**：AI 把本地 `index.json` 和 `.mhplugin` 起一个本地服务，设置 `MIHOMEHUB_PLUGIN_INDEX` 指向它，在「设置 → 第三方 → 接入设置 → 插件 → 刷新清单」里走一遍下载、校验、安装、登录、更新、卸载。
 
 - 设备 id 稳定，不会因为换 IP / 改名重复或丢失；

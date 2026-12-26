@@ -2,7 +2,7 @@
 
 > **新插件请优先用 JavaScript**：见 [plugin-dev-js.md](plugin-dev-js.md)。本文档对应 `runtime: "csharp"` 的原生 .NET 插件，当前保留作后续 / 独立备用，不作为社区主推方式。
 >
-> 真实品牌的完整 C# 示例见 [`plugins/midea/`](../plugins/midea/)：美的（局域网发现、美居 V2/V3 授权、空调 / 洗烘 / 冰箱 / 热水器 / 净饮等协议），可作为复杂原生插件的参考；石头（邮箱验证码登录、扫地机 / 洗地机面板）见 [`plugins/roborock/`](../plugins/roborock/)。
+> 真实品牌的完整 C# 示例见 [`plugins/midea/`](../plugins/midea/)：美的（局域网发现、美居 V2/V3 授权、空调 / 洗烘 / 冰箱 / 热水器 / 净饮等协议），可作为复杂原生插件的参考；石头（邮箱验证码登录、扫地机 / 洗地机面板）见 [`plugins/roborock/`](../plugins/roborock/)；涂鸦（OpenAPI 签名、功能点表生成控件、喂食计划与记录）见 [`plugins/tuya/`](../plugins/tuya/)；海尔（账号登录与令牌刷新、WebSocket 网关、数字模型）见 [`plugins/haier/`](../plugins/haier/)。
 
 ## 1. 插件是什么
 

@@ -25,8 +25,19 @@ namespace MiHomeHub.Services.ThirdParty.Tuya;
 /// 这里维护 siid/piid ↔ DP code 的绑定，读回与下发都在这一层换算。
 /// </para>
 /// </summary>
-public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, IThirdPartyAcSchemaSource, IThirdPartyAiPanelSource
+public sealed class TuyaProvider : IThirdPartyProvider, IPluginMiotBridge, IPluginAcSchemaSource, IPluginAiPanelSource,
+    IPluginFeederPlanSource, IPluginProtocolDebugSource, IPluginCloudDeviceList, IPluginAuthFlow, IPluginSpecSource
 {
+    private static readonly string[] CredentialKeys =
+    {
+        "client_id", "secret", "region", "app_uid",
+        "access_token", "expire_at", "refresh_token", "cloud_uid",
+    };
+
+    private readonly IPluginHost _host;
+
+    public TuyaProvider(IPluginHost host) => _host = host;
+
     private const string BrandKey = "tuya";
 
     /// <summary>同一次轮询里重复读同一台设备时的缓存窗口：云端状态本来就慢，2 秒足够合并。</summary>
@@ -43,26 +54,65 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
 
     public string DidPrefix => "tuya:";
 
+    public bool AuthoritativeDeviceList => true;
+
     public IReadOnlyList<ThirdPartyDevice> Devices
     {
         get { lock (_lock) return _devices.ToList(); }
     }
 
-    /// <summary>保存过的 Access ID（只回显，不含 Secret）。</summary>
-    public static string Account => ThirdPartyCredentialStore.Load(BrandKey).GetValueOrDefault("client_id", "");
+    private Dictionary<string, string> LoadCreds()
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var key in CredentialKeys)
+        {
+            var value = _host.GetCredential(key);
+            if (!string.IsNullOrEmpty(value)) map[key] = value;
+        }
+        return map;
+    }
 
-    /// <summary>保存过的 Secret：设置页回填用，界面上按密码框显示。</summary>
-    public static string Secret => ThirdPartyCredentialStore.Load(BrandKey).GetValueOrDefault("secret", "");
+    private void SaveCreds(Dictionary<string, string> map)
+    {
+        foreach (var key in CredentialKeys)
+        {
+            var value = map.TryGetValue(key, out var found) ? found : "";
+            _host.SaveCredential(key, string.IsNullOrEmpty(value) ? null : value);
+        }
+    }
 
-    /// <summary>上次选的区域，下拉框按它回填。</summary>
-    public static string RegionKey => TuyaCloudClient.RegionKey(
-        TuyaCloudClient.ParseRegion(ThirdPartyCredentialStore.Load(BrandKey).GetValueOrDefault("region", "cn")));
+    private bool HasCredentials
+    {
+        get
+        {
+            var map = LoadCreds();
+            return map.GetValueOrDefault("client_id", "").Length > 0
+                   && map.GetValueOrDefault("secret", "").Length > 0;
+        }
+    }
 
-    /// <summary>授权过的「智能生活」App 账号 UID：只有它能把项目和用户家里的设备对上。</summary>
-    public static string AppUid => ThirdPartyCredentialStore.Load(BrandKey).GetValueOrDefault("app_uid", "");
-
-    public static bool HasCredentials =>
-        Account.Length > 0 && Secret.Length > 0;
+    /// <summary>用 manifest 表单字段登录：client_id / secret / app_uid / region。</summary>
+    public async Task<PluginAuthResult> AuthorizeAsync(IReadOnlyDictionary<string, string> fields, CancellationToken ct)
+    {
+        string Get(string key) => fields.TryGetValue(key, out var value) ? (value ?? "").Trim() : "";
+        var clientId = Get("client_id");
+        var secret = Get("secret");
+        var appUid = Get("app_uid");
+        var regionKey = Get("region");
+        if (regionKey.Length == 0) regionKey = "cn";
+        if (clientId.Length == 0 || secret.Length == 0)
+            return new PluginAuthResult(false, 0, "请填写涂鸦云项目的 Access ID / Secret");
+        try
+        {
+            var (count, detail) = await LoginAsync(clientId, secret,
+                TuyaCloudClient.ParseRegion(regionKey), appUid, ct).ConfigureAwait(false);
+            return new PluginAuthResult(true, count, detail);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return new PluginAuthResult(false, 0, $"连接失败：{ex.Message}");
+        }
+    }
 
     /// <summary>
     /// 保存凭据并验证一次：能列出设备才算成功，顺便把清单灌进设备表。
@@ -71,7 +121,7 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
     public async Task<(int Count, string Detail)> LoginAsync(
         string clientId, string secret, TuyaRegion region, string appUid, CancellationToken ct)
     {
-        var cloud = new TuyaCloudClient(clientId, secret, region, appUid);
+        var cloud = new TuyaCloudClient(_host, clientId, secret, region, appUid);
         var devices = await cloud.ListDevicesAsync(ct);   // 签名 / 权限不对会在这里抛出
 
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -82,7 +132,7 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
             ["app_uid"] = (appUid ?? "").Trim(),
         };
         // token 与设备无关，重新登录时一并清掉，避免拿旧区域的 token 打新区域的云
-        ThirdPartyCredentialStore.Save(BrandKey, map);
+        SaveCreds(map);
 
         lock (_lock)
         {
@@ -309,7 +359,7 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
         return null;
     }
 
-    public ThirdPartyProtocolSheet? BuildAiSheet(ThirdPartyDevice device)
+    public PluginProtocolSheet? BuildAiSheet(ThirdPartyDevice device)
     {
         TuyaLayout? layout;
         IReadOnlyDictionary<string, JsonNode?> status = new Dictionary<string, JsonNode?>();
@@ -321,7 +371,7 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
         return TuyaSpecBuilder.BuildProtocolSheet(layout, device, status);
     }
 
-    public DeviceSpec? ApplyAiPanel(ThirdPartyDevice device, ThirdPartyAiPanelPlan plan)
+    public DeviceSpec? ApplyAiPanel(ThirdPartyDevice device, PluginAiPanelPlan plan)
     {
         lock (_lock)
         {
@@ -353,6 +403,8 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
     }
 
     /// <summary>空调的本地参数（模式 / 温度 / 风速键位），投影时挂到设备上。</summary>
+    public AcControlSchema? GetAcSchema(string deviceId) => AcSchemaFor(deviceId);
+
     public AcControlSchema? AcSchemaFor(string deviceId)
     {
         lock (_lock)
@@ -406,11 +458,6 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
             : "";
     }
 
-    /// <summary>一次喂食记录查询的结果：云端能查到的条目（新 → 旧）。</summary>
-    public sealed record FeedHistoryResult(
-        bool Ok, string Message,
-        List<(DateTime Time, string Text, int Portion, bool Manual)> Items);
-
     private const int FeedLogPageSize = 100;
     private const int FeedLogMaxPages = 10;                     // 免费版 start_row_key 翻页，最多翻 10 页（1000 条）
     private const int FeedCloudDays = 8;                        // 云日志保留近 7 天，多要 1 天兜住边界
@@ -425,7 +472,7 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
     /// 窗口内用免费版 start_row_key 翻页把 7 天里的记录全部取回，更早的记录由本机存档补齐。
     /// </para>
     /// </summary>
-    public async Task<FeedHistoryResult> ReadFeedHistoryAsync(string deviceId, CancellationToken ct)
+    public async Task<PluginFeedHistoryResult> ReadFeedHistoryAsync(string deviceId, CancellationToken ct)
     {
         var cloud = _cloud;
         if (cloud is null) return new(false, "还没连上涂鸦云", new());
@@ -454,13 +501,13 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
             var reports = raw.Where(r => r.Code.Equals("feed_report", StringComparison.OrdinalIgnoreCase)).ToList();
             var manuals = raw.Where(r => r.Code.Equals("manual_feed", StringComparison.OrdinalIgnoreCase)).ToList();
             var items = reports
-                .Select(r => (r.Time, Text: $"喂食 {r.Portion} 份", r.Portion, Manual: false))
+                .Select(r => new PluginFeedHistoryItem(r.Time, $"喂食 {r.Portion} 份", r.Portion, false))
                 .ToList();
             // 手动出粮的指令上报：如果随后 2 分钟内已有一条 feed_report，就是同一次喂食的回报
             foreach (var (_, time, portion) in manuals)
             {
                 var backedByReport = reports.Any(r => r.Time >= time && (r.Time - time) <= TimeSpan.FromMinutes(2));
-                if (!backedByReport) items.Add((time, $"手动出粮 {portion} 份", portion, true));
+                if (!backedByReport) items.Add(new PluginFeedHistoryItem(time, $"手动出粮 {portion} 份", portion, true));
             }
             items = items.OrderByDescending(i => i.Time).ToList();
 
@@ -551,12 +598,12 @@ public sealed class TuyaProvider : IThirdPartyProvider, IThirdPartyMiotBridge, I
         lock (_lock)
         {
             if (_cloud != null) return _cloud;
-            var map = ThirdPartyCredentialStore.Load(BrandKey);
+            var map = LoadCreds();
             var clientId = map.GetValueOrDefault("client_id", "");
             var secret = map.GetValueOrDefault("secret", "");
             if (clientId.Length == 0 || secret.Length == 0)
                 throw new NotSupportedException("还没填涂鸦云的 Access ID / Secret");
-            _cloud = new TuyaCloudClient(clientId, secret,
+            _cloud = new TuyaCloudClient(_host, clientId, secret,
                 TuyaCloudClient.ParseRegion(map.GetValueOrDefault("region", "cn")),
                 map.GetValueOrDefault("app_uid", ""));
             return _cloud;

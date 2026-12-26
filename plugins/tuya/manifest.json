@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "tuya",
+  "name": "涂鸦",
+  "description": "涂鸦 / 智能生活设备接入：云端拿设备清单与功能点表，控制走涂鸦 OpenAPI，支持灯、开关、插座、空调、净化器与喂食器。",
+  "author": "MiHomeHub",
+  "contributors": ["MiHomeHub"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "csharp",
+  "sdkVersion": "1.0.0",
+  "didPrefix": "tuya:",
+  "assembly": "MiHomeHub.Plugin.Tuya.dll",
+  "entry": "MiHomeHub.Services.ThirdParty.Tuya.TuyaPlugin",
+  "categories": ["ac", "lamp", "switch", "air-purifier", "humidifier", "dehumidifier", "feeder", "sensor", "curtain", "water-heater", "other"],
+  "confirmation": false,
+  "auth": [
+    {
+      "key": "client_id",
+      "type": "text",
+      "label": "Access ID / Client ID",
+      "required": true,
+      "placeholder": "涂鸦 IoT 云项目的 Client ID"
+    },
+    {
+      "key": "secret",
+      "type": "password",
+      "label": "Access Secret",
+      "required": true,
+      "placeholder": "涂鸦 IoT 云项目的 Access Secret"
+    },
+    {
+      "key": "app_uid",
+      "type": "text",
+      "label": "App 账号 UID",
+      "required": false,
+      "placeholder": "ay 开头的用户 ID（控制台关联 App 账号）",
+      "help": "先在 iot.tuya.com 建云项目并扫码关联「智能生活」App 账号，设备才会出现在项目下"
+    },
+    {
+      "key": "region",
+      "type": "select",
+      "label": "数据中心区域",
+      "required": true,
+      "options": [
+        { "value": "cn", "label": "中国区" },
+        { "value": "us", "label": "美西" },
+        { "value": "ue", "label": "美东" },
+        { "value": "eu", "label": "欧洲中部" },
+        { "value": "we", "label": "欧洲西部" },
+        { "value": "in", "label": "印度" },
+        { "value": "sg", "label": "新加坡" }
+      ]
+    }
+  ],
+  "authActions": [],
+  "permissions": [
+    "cloud:openapi.tuyacn.com",
+    "cloud:openapi.tuyaus.com",
+    "cloud:openapi-ueaz.tuyaus.com",
+    "cloud:openapi.tuyaeu.com",
+    "cloud:openapi-ueaz.tuyaeu.com",
+    "cloud:openapi.tuyain.com",
+    "cloud:openapi-sg.iotbing.com",
+    "storage"
+  ]
+}

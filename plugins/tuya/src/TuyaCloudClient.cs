@@ -12,6 +12,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using MiHomeHub.Plugin.Sdk;
 
 namespace MiHomeHub.Services.ThirdParty.Tuya;
 
@@ -66,13 +67,17 @@ public sealed class TuyaCloudDevice
 /// </para>
 /// <para>
 /// 这里只管协议：设备怎么投影、DP 怎么翻译在 <see cref="TuyaProvider"/> 与
-/// <see cref="TuyaSpecBuilder"/> 里。凭据与 token 走 <see cref="ThirdPartyCredentialStore"/>，
-/// 与本机其他第三方品牌同一套整块加密落盘。
+/// <see cref="TuyaSpecBuilder"/> 里。凭据与 token 由宿主 <see cref="IPluginHost"/> 加密托管。
 /// </para>
 /// </summary>
 public sealed class TuyaCloudClient
 {
-    private const string Brand = "tuya";
+    private static readonly string[] CredentialKeys =
+    {
+        "client_id", "secret", "region", "app_uid",
+        "access_token", "expire_at", "refresh_token", "cloud_uid",
+    };
+
     private const int TokenInvalidCode = 1010;
     private const int TokenExpiredCode = 1011;
 
@@ -82,6 +87,7 @@ public sealed class TuyaCloudClient
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
     private readonly SemaphoreSlim _tokenGate = new(1, 1);
+    private readonly IPluginHost _host;
     private readonly string _clientId;
     private readonly string _secret;
     private readonly TuyaRegion _region;
@@ -93,14 +99,15 @@ public sealed class TuyaCloudClient
     /// 授权过的「智能生活」App 账号 UID（形如 <c>ay…</c>）。涂鸦云项目不是 SaaS 时，
     /// 设备只能按 App 账号 → 家庭 → 设备去查，没有「列出项目下全部设备」的接口。
     /// </param>
-    public TuyaCloudClient(string clientId, string secret, TuyaRegion region, string appUid = "")
+    public TuyaCloudClient(IPluginHost host, string clientId, string secret, TuyaRegion region, string appUid = "")
     {
+        _host = host;
         _clientId = clientId.Trim();
         _secret = secret.Trim();
         _region = region;
         _appUid = (appUid ?? "").Trim();
 
-        var saved = ThirdPartyCredentialStore.Load(Brand);
+        var saved = LoadMap();
         if (saved.TryGetValue("access_token", out var token) &&
             saved.TryGetValue("expire_at", out var expire) &&
             long.TryParse(expire, out var exp) && exp > DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
@@ -157,8 +164,7 @@ public sealed class TuyaCloudClient
                 return _token;
 
             // refresh_token 换新 token：仍然是 GET，签名按 token 接口算（不带 access_token）
-            var refresh = ThirdPartyCredentialStore.Load(Brand)
-                .TryGetValue("refresh_token", out var rt) ? rt : "";
+            var refresh = LoadMap().TryGetValue("refresh_token", out var rt) ? rt : "";
             if (refresh.Length > 0)
             {
                 try
@@ -193,12 +199,32 @@ public sealed class TuyaCloudClient
         // 提前 5 分钟过期，避免卡在边界上被云端拒
         _expireAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + (expireSeconds - 300) * 1000L;
 
-        var map = ThirdPartyCredentialStore.Load(Brand);
+        var map = LoadMap();
         map["access_token"] = _token;
         map["expire_at"] = _expireAt.ToString(CultureInfo.InvariantCulture);
         map["refresh_token"] = result?["refresh_token"]?.GetValue<string>() ?? map.GetValueOrDefault("refresh_token", "");
         map["cloud_uid"] = result?["uid"]?.GetValue<string>() ?? map.GetValueOrDefault("cloud_uid", "");
-        ThirdPartyCredentialStore.Save(Brand, map);
+        SaveMap(map);
+    }
+
+    private Dictionary<string, string> LoadMap()
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var key in CredentialKeys)
+        {
+            var value = _host.GetCredential(key);
+            if (!string.IsNullOrEmpty(value)) map[key] = value;
+        }
+        return map;
+    }
+
+    private void SaveMap(Dictionary<string, string> map)
+    {
+        foreach (var key in CredentialKeys)
+        {
+            var value = map.TryGetValue(key, out var found) ? found : "";
+            _host.SaveCredential(key, string.IsNullOrEmpty(value) ? null : value);
+        }
     }
 
     /// <summary>
