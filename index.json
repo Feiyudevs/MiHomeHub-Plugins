@@ -1,6 +1,246 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-22T00:00:00Z",
+  "generatedAt": "2026-12-26T10:30:36Z",
   "revoked": [],
-  "plugins": []
+  "plugins": [
+    {
+      "id": "gree",
+      "name": "格力",
+      "description": "格力空调接入：局域网直连零账号可用，可选登录 Gree+ 账号兜底云端。",
+      "author": "MiHomeHub",
+      "contributors": [
+        "MiHomeHub"
+      ],
+      "version": "1.0.0",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "csharp",
+      "sdkVersion": "1.0.0",
+      "didPrefix": "gree:",
+      "categories": [
+        "ac"
+      ],
+      "confirmation": true,
+      "auth": [
+        {
+          "key": "account",
+          "type": "text",
+          "label": "Gree+ 账号（选填）",
+          "required": false,
+          "placeholder": "手机号或邮箱",
+          "help": "只用局域网可不填；填写后局域网不通的空调走格力云兜底"
+        },
+        {
+          "key": "password",
+          "type": "password",
+          "label": "Gree+ 密码（选填）",
+          "required": false,
+          "help": "与账号一起填写才会登录格力云"
+        },
+        {
+          "key": "region",
+          "type": "select",
+          "label": "格力云区域",
+          "required": false,
+          "options": [
+            {
+              "value": "cn",
+              "label": "中国区"
+            },
+            {
+              "value": "eu",
+              "label": "欧洲"
+            },
+            {
+              "value": "na",
+              "label": "北美"
+            },
+            {
+              "value": "sa",
+              "label": "南美"
+            },
+            {
+              "value": "hk",
+              "label": "东南亚 / 香港"
+            },
+            {
+              "value": "au",
+              "label": "澳大利亚"
+            },
+            {
+              "value": "in",
+              "label": "印度"
+            },
+            {
+              "value": "me",
+              "label": "中东"
+            },
+            {
+              "value": "ru",
+              "label": "俄罗斯"
+            }
+          ]
+        },
+        {
+          "key": "hosts",
+          "type": "text",
+          "label": "设备 IP（可选）",
+          "required": false,
+          "placeholder": "192.168.1.20,192.168.1.21",
+          "help": "局域网广播被挡住时，填空调 IP 手动发现"
+        }
+      ],
+      "permissions": [
+        "lan:broadcast",
+        "lan:udp:7000",
+        "cloud:grih.gree.com",
+        "cloud:mqtt.gree.com",
+        "cloud:eugrih.gree.com",
+        "cloud:mqtt-eu.gree.com",
+        "cloud:nagrih.gree.com",
+        "cloud:mqtt-na.gree.com",
+        "cloud:sagrih.gree.com",
+        "cloud:mqtt-sa.gree.com",
+        "cloud:hkgrih.gree.com",
+        "cloud:mqtt-hk.gree.com",
+        "cloud:augrih.gree.com",
+        "cloud:mqtt-au.gree.com",
+        "cloud:ingrih.gree.com",
+        "cloud:mqtt-in.gree.com",
+        "cloud:megrih.gree.com",
+        "cloud:mqtt-me.gree.com",
+        "cloud:rugrih.gree.com",
+        "cloud:mqtt-ru.gree.com",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/gree-v1.0.0/gree-1.0.0.mhplugin",
+      "sha256": "5e9ed4f985acf7a14da5be6db8253900821b8e5fbe062b4a5d6821c11942fe69",
+      "size": 70200,
+      "tag": "gree-v1.0.0",
+      "releasedAt": "2026-12-26T10:30:36Z",
+      "source": "official"
+    },
+    {
+      "id": "midea",
+      "name": "美的",
+      "description": "美的美居设备接入：局域网发现与直控，V3 设备登录美居账号获取密钥。真实品牌插件示例。",
+      "author": "MiHomeHub",
+      "contributors": [
+        "MiHomeHub"
+      ],
+      "version": "1.0.0",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "csharp",
+      "sdkVersion": "1.0.0",
+      "didPrefix": "midea:",
+      "categories": [
+        "ac",
+        "washer",
+        "dryer",
+        "oven",
+        "refrigerator",
+        "water-heater",
+        "other"
+      ],
+      "confirmation": true,
+      "auth": [
+        {
+          "key": "account",
+          "type": "text",
+          "label": "美居账号",
+          "required": true,
+          "placeholder": "手机号或邮箱"
+        },
+        {
+          "key": "password",
+          "type": "password",
+          "label": "美居密码",
+          "required": true
+        },
+        {
+          "key": "hosts",
+          "type": "text",
+          "label": "设备 IP（可选）",
+          "required": false,
+          "placeholder": "192.168.1.50,192.168.1.51",
+          "help": "局域网广播被路由器挡住时，填设备 IP 手动发现"
+        }
+      ],
+      "permissions": [
+        "lan:broadcast",
+        "lan:udp:6445",
+        "lan:udp:20086",
+        "lan:tcp:6444",
+        "lan:tcp:20086",
+        "cloud:mp-prod.smartmidea.net",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/midea-v1.0.0/midea-1.0.0.mhplugin",
+      "sha256": "9134c91ba1c8bc3ada34977791bb3d30bfcfe30d03caebf0e021d3db99f56e4a",
+      "size": 99187,
+      "tag": "midea-v1.0.0",
+      "releasedAt": "2026-12-26T10:30:36Z",
+      "source": "official"
+    },
+    {
+      "id": "roborock",
+      "name": "石头",
+      "description": "石头扫地机、洗地机接入：邮箱验证码登录后同步云端设备，局域网 / MQTT 控制。",
+      "author": "MiHomeHub",
+      "contributors": [
+        "MiHomeHub"
+      ],
+      "version": "1.0.0",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "csharp",
+      "sdkVersion": "1.0.0",
+      "didPrefix": "roborock:",
+      "categories": [
+        "vacuum",
+        "mopping-machine"
+      ],
+      "confirmation": true,
+      "auth": [
+        {
+          "key": "email",
+          "type": "text",
+          "label": "石头账号邮箱",
+          "required": true,
+          "placeholder": "name@example.com",
+          "help": "填邮箱后点「发送验证码」，再填入收到的验证码登录"
+        },
+        {
+          "key": "code",
+          "type": "text",
+          "label": "邮箱验证码",
+          "required": true,
+          "placeholder": "6 位数字验证码"
+        }
+      ],
+      "permissions": [
+        "lan:broadcast",
+        "lan:udp:58866",
+        "lan:tcp:58867",
+        "lan:tcp:8883",
+        "cloud:cniot.roborock.com",
+        "cloud:euiot.roborock.com",
+        "cloud:usiot.roborock.com",
+        "cloud:ruiot.roborock.com",
+        "cloud:mqtt-us.roborock.com",
+        "cloud:mqtt-eu.roborock.com",
+        "cloud:mqtt-cn-01.roborock.com",
+        "cloud:mqtt-de.roborock.com",
+        "cloud:mqtt-ru.roborock.com",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/roborock-v1.0.0/roborock-1.0.0.mhplugin",
+      "sha256": "abc997fb0dd7c77a176eb1773e5d2de535b1c07ac4a1feee28b857659425bec0",
+      "size": 72791,
+      "tag": "roborock-v1.0.0",
+      "releasedAt": "2026-12-26T10:30:36Z",
+      "source": "official"
+    }
+  ]
 }
