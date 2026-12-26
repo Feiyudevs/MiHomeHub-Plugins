@@ -73,3 +73,17 @@ public interface IPluginAuthFlow
     /// </summary>
     Task<PluginAuthResult> AuthorizeAsync(IReadOnlyDictionary<string, string> fields, CancellationToken ct);
 }
+
+/// <summary>
+/// 可选的登录辅助动作：例如「发送邮箱验证码」。manifest.json 的 <c>authActions</c> 声明了动作时由宿主渲染按钮。
+/// </summary>
+public interface IPluginAuthActionFlow
+{
+    Task<PluginAuthResult> RunAuthActionAsync(
+        string action, IReadOnlyDictionary<string, string> fields, CancellationToken ct);
+}
+/// <summary>插件直接提供一份声明式设备规格（米家规格同构），由宿主统一渲染属性 / 动作面板。</summary>
+public interface IPluginSpecSource
+{
+    DeviceSpec? SpecFor(string deviceId);
+}

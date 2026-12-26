@@ -4,6 +4,7 @@
   "name": "我的品牌",
   "description": "一句话说明支持哪些品类与接入方式",
   "author": "your-github-name",
+  "contributors": [],
   "version": "0.1.0",
   "license": "GPL-3.0-only",
   "minHostVersion": "1.2.0",

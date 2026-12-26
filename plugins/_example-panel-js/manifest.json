@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "example-panel-js",
+  "name": "示例自定义面板（JS）",
+  "description": "用 JS 插件 panel() 声明自定义控制面板的示例，不接入真实品牌，供开发参考与自测",
+  "author": "MiHomeHub",
+  "contributors": ["MiHomeHub"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "js",
+  "didPrefix": "example-panel-js:",
+  "entry": "index.js",
+  "categories": ["other"],
+  "confirmation": false,
+  "auth": [],
+  "permissions": []
+}

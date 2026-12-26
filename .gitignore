@@ -1,6 +1,7 @@
 bin/
 obj/
 artifacts/
+*.mhplugin
 *.user
 .vs/
 .idea/

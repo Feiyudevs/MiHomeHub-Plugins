@@ -11,6 +11,7 @@
 
 - [ ] 已本地运行 `pwsh tools/validate.ps1` 并全部通过
 - [ ] `manifest.json` 的 `id`、`didPrefix`、目录名一致
+- [ ] 同品牌只保留一个插件目录：若仓库里已有同品牌插件，我已并入原目录并把名字加入 `contributors`（而不是新建第二个目录）
 - [ ] `license` 为 `GPL-3.0-only`
 - [ ] `permissions` 按最小化原则声明，且与实际网络行为一致
 - [ ] 凭据只走 `IPluginHost`，日志与文档无敏感信息

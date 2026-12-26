@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "roborock",
+  "name": "石头",
+  "description": "石头扫地机、洗地机接入：邮箱验证码登录后同步云端设备，局域网 / MQTT 控制。",
+  "author": "MiHomeHub",
+  "contributors": ["MiHomeHub"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "csharp",
+  "sdkVersion": "1.0.0",
+  "didPrefix": "roborock:",
+  "assembly": "MiHomeHub.Plugin.Roborock.dll",
+  "entry": "MiHomeHub.Services.ThirdParty.Roborock.RoborockPlugin",
+  "categories": ["vacuum", "mopping-machine"],
+  "confirmation": true,
+  "auth": [
+    {
+      "key": "email",
+      "type": "text",
+      "label": "石头账号邮箱",
+      "required": true,
+      "placeholder": "name@example.com",
+      "help": "填邮箱后点「发送验证码」，再填入收到的验证码登录"
+    },
+    {
+      "key": "code",
+      "type": "text",
+      "label": "邮箱验证码",
+      "required": true,
+      "placeholder": "6 位数字验证码"
+    }
+  ],
+  "authActions": [
+    { "key": "send_code", "label": "发送验证码" }
+  ],
+  "permissions": [
+    "lan:broadcast",
+    "lan:udp:58866",
+    "lan:tcp:58867",
+    "lan:tcp:8883",
+    "cloud:cniot.roborock.com",
+    "cloud:euiot.roborock.com",
+    "cloud:usiot.roborock.com",
+    "cloud:ruiot.roborock.com",
+    "cloud:mqtt-us.roborock.com",
+    "cloud:mqtt-eu.roborock.com",
+    "cloud:mqtt-cn-01.roborock.com",
+    "cloud:mqtt-de.roborock.com",
+    "cloud:mqtt-ru.roborock.com",
+    "storage"
+  ]
+}

@@ -13,6 +13,9 @@
     <PackageId>MiHomeHub.Plugin.Sdk</PackageId>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <IsPackable>true</IsPackable>
+    <!-- 宿主发布不带符号文件，SDK 也不产出 pdb，避免主工程按引用复制 pdb 时找不到文件 -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 
 </Project>

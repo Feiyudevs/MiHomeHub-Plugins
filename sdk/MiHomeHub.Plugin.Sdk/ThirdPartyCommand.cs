@@ -53,8 +53,62 @@ public enum ThirdPartyCommandKind
     ApplianceParam2,
     ApplianceWaterLevel,
 
+    /// <summary>洗衣机 / 干衣机一次改一组参数但不启动（Mode=程序、Temperature=水温/干燥度、Minutes=脱水、WaterLevel=水位）。</summary>
+    ApplianceParams,
+
     /// <summary>洗衣机 / 干衣机按自定义参数启动：<see cref="ThirdPartyCommand.Mode"/> 程序号、Temperature 水温、Minutes 脱水。</summary>
     StartParams,
+
+    /// <summary>复式洗衣机切换当前作用桶（值即桶号：1 主桶 / 2 小筒 / 3 干衣筒）。</summary>
+    SelectDuplexBucket,
+
+    /// <summary>燃气热水器：零冷水总开关（值 1 开 / 0 关）。</summary>
+    HeaterZeroColdWater,
+
+    /// <summary>燃气热水器：单次零冷水（值 1 开 / 0 关）。</summary>
+    HeaterZeroColdPulse,
+
+    /// <summary>燃气热水器：水量增压（值 1 开 / 0 关）。</summary>
+    HeaterSmartVolume,
+
+    /// <summary>净饮设备（净水器 / 管线机 / 茶吧机）的童锁、冲洗、加热、保温与目标水温。</summary>
+    WaterChildLock,
+    WaterWash,
+    WaterHeat,
+    WaterKeepWarm,
+    WaterTargetTemp,
+
+    /// <summary>洗地机：停止当前作业（DP 200 = 0）。</summary>
+    FloorWasherStop,
+
+    /// <summary>洗地机：启动自清洁（DP 200 = 1，值带当前自清洁模式码 202）。</summary>
+    FloorWasherSelfClean,
+
+    /// <summary>洗地机：启动烘干（DP 200 = 1，值带当前烘干强度码 204）。</summary>
+    FloorWasherDry,
+
+    /// <summary>洗地机档位（值就是协议原始码）。</summary>
+    FloorWasherCleanMode,
+    FloorWasherSuction,
+    FloorWasherWater,
+    FloorWasherBrush,
+    FloorWasherCleanser,
+    FloorWasherAssist,
+
+    /// <summary>洗地机开关（值 1 开 / 0 关）：自动自清洁 212 / 自动烘干 213。</summary>
+    FloorWasherAutoSelfClean,
+    FloorWasherAutoDry,
+
+    /// <summary>洗地机基座设置（值就是协议原始码）。</summary>
+    FloorWasherSelfCleanMode,
+    FloorWasherSelfCleanTemp,
+    FloorWasherDryingMode,
+
+    /// <summary>窗帘电机指令：1 打开 / 2 关闭 / 0 暂停。</summary>
+    CurtainMotor,
+
+    /// <summary>窗帘设定开合度（0–100）。</summary>
+    CurtainTarget,
 }
 
 /// <summary>一条写指令；值统一用 double，布尔按 0/1 解释。</summary>
@@ -63,4 +117,5 @@ public readonly record struct ThirdPartyCommand(
     double Value,
     int? Mode = null,
     int? Temperature = null,
-    int? Minutes = null);
+    int? Minutes = null,
+    int? WaterLevel = null);

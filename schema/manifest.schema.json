@@ -6,8 +6,7 @@
   "additionalProperties": false,
   "required": [
     "schema", "id", "name", "description", "author", "version", "license",
-    "minHostVersion", "sdkVersion", "didPrefix", "assembly", "entry",
-    "categories", "confirmation", "auth", "permissions"
+    "minHostVersion", "didPrefix", "entry", "categories", "confirmation", "auth", "permissions"
   ],
   "properties": {
     "schema": { "const": 1 },
@@ -19,13 +18,36 @@
     "name": { "type": "string", "minLength": 1, "maxLength": 32 },
     "description": { "type": "string", "minLength": 1, "maxLength": 120 },
     "author": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "contributors": {
+      "type": "array",
+      "description": "共同贡献者：同一品牌多人扩充设备 / 代码时，把自己的名字加进这里（与 author 合并显示，会自动去重）",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+    },
     "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
     "license": { "const": "GPL-3.0-only" },
     "minHostVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
-    "sdkVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "runtime": {
+      "type": "string",
+      "enum": ["js", "csharp"],
+      "description": "插件运行时：js（主推，宿主内置 JS 引擎直接执行 index.js）或 csharp（原生 .NET 程序集，保留备用）；不写按 csharp 处理"
+    },
+    "sdkVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "C# 插件必填；JS 插件不需要，可省略"
+    },
     "didPrefix": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:$" },
-    "assembly": { "type": "string", "pattern": "\\.dll$" },
-    "entry": { "type": "string", "minLength": 1 },
+    "assembly": {
+      "type": "string",
+      "pattern": "\\.dll$",
+      "description": "C# 插件的程序集文件名；JS 插件不需要，可省略"
+    },
+    "entry": {
+      "type": "string",
+      "minLength": 1,
+      "description": "入口：JS 插件为相对插件目录的脚本路径（如 index.js）；C# 插件为实现 IBrandPlugin 的完整类型名"
+    },
     "categories": {
       "type": "array",
       "minItems": 1,
@@ -72,6 +94,19 @@
         }
       }
     },
+    "authActions": {
+      "type": "array",
+      "description": "登录辅助动作按钮（如发送邮箱验证码），由插件实现 IPluginAuthActionFlow；空数组表示没有",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,31}$" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 32 }
+        }
+      }
+    },
     "permissions": {
       "type": "array",
       "uniqueItems": true,
@@ -80,5 +115,18 @@
         "pattern": "^(lan:(broadcast|udp:\\d{1,5}|tcp:\\d{1,5}|mdns)|cloud:[a-z0-9.-]+|storage)$"
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "runtime": { "const": "js" } }, "required": ["runtime"] },
+      "then": {
+        "properties": {
+          "entry": { "type": "string", "pattern": "\\.js$" }
+        }
+      },
+      "else": {
+        "required": ["sdkVersion", "assembly"]
+      }
+    }
+  ]
 }

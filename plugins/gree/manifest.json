@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "gree",
+  "name": "格力",
+  "description": "格力空调接入：局域网直连零账号可用，可选登录 Gree+ 账号兜底云端。",
+  "author": "MiHomeHub",
+  "contributors": ["MiHomeHub"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "csharp",
+  "sdkVersion": "1.0.0",
+  "didPrefix": "gree:",
+  "assembly": "MiHomeHub.Plugin.Gree.dll",
+  "entry": "MiHomeHub.Services.ThirdParty.Gree.GreePlugin",
+  "categories": ["ac"],
+  "confirmation": true,
+  "auth": [
+    {
+      "key": "account",
+      "type": "text",
+      "label": "Gree+ 账号（选填）",
+      "required": false,
+      "placeholder": "手机号或邮箱",
+      "help": "只用局域网可不填；填写后局域网不通的空调走格力云兜底"
+    },
+    {
+      "key": "password",
+      "type": "password",
+      "label": "Gree+ 密码（选填）",
+      "required": false,
+      "help": "与账号一起填写才会登录格力云"
+    },
+    {
+      "key": "region",
+      "type": "select",
+      "label": "格力云区域",
+      "required": false,
+      "options": [
+        { "value": "cn", "label": "中国区" },
+        { "value": "eu", "label": "欧洲" },
+        { "value": "na", "label": "北美" },
+        { "value": "sa", "label": "南美" },
+        { "value": "hk", "label": "东南亚 / 香港" },
+        { "value": "au", "label": "澳大利亚" },
+        { "value": "in", "label": "印度" },
+        { "value": "me", "label": "中东" },
+        { "value": "ru", "label": "俄罗斯" }
+      ]
+    },
+    {
+      "key": "hosts",
+      "type": "text",
+      "label": "设备 IP（可选）",
+      "required": false,
+      "placeholder": "192.168.1.20,192.168.1.21",
+      "help": "局域网广播被挡住时，填空调 IP 手动发现"
+    }
+  ],
+  "permissions": [
+    "lan:broadcast",
+    "lan:udp:7000",
+    "cloud:grih.gree.com",
+    "cloud:mqtt.gree.com",
+    "cloud:eugrih.gree.com",
+    "cloud:mqtt-eu.gree.com",
+    "cloud:nagrih.gree.com",
+    "cloud:mqtt-na.gree.com",
+    "cloud:sagrih.gree.com",
+    "cloud:mqtt-sa.gree.com",
+    "cloud:hkgrih.gree.com",
+    "cloud:mqtt-hk.gree.com",
+    "cloud:augrih.gree.com",
+    "cloud:mqtt-au.gree.com",
+    "cloud:ingrih.gree.com",
+    "cloud:mqtt-in.gree.com",
+    "cloud:megrih.gree.com",
+    "cloud:mqtt-me.gree.com",
+    "cloud:rugrih.gree.com",
+    "cloud:mqtt-ru.gree.com",
+    "storage"
+  ]
+}

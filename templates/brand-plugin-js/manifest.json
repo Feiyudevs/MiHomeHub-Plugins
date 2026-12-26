@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "mybrand",
+  "name": "我的品牌",
+  "description": "一句话说明支持哪些品类与接入方式",
+  "author": "<author>",
+  "contributors": ["<author>"],
+  "version": "0.1.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "js",
+  "didPrefix": "mybrand:",
+  "entry": "index.js",
+  "categories": ["ac"],
+  "confirmation": false,
+  "auth": [],
+  "permissions": ["cloud:api.example.com"]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "midea",
+  "name": "美的",
+  "description": "美的美居设备接入：局域网发现与直控，V3 设备登录美居账号获取密钥。真实品牌插件示例。",
+  "author": "MiHomeHub",
+  "contributors": ["MiHomeHub"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "csharp",
+  "sdkVersion": "1.0.0",
+  "didPrefix": "midea:",
+  "assembly": "MiHomeHub.Plugin.Midea.dll",
+  "entry": "MiHomeHub.Services.ThirdParty.Midea.MideaPlugin",
+  "categories": ["ac", "washer", "dryer", "oven", "refrigerator", "water-heater", "other"],
+  "confirmation": true,
+  "auth": [
+    {
+      "key": "account",
+      "type": "text",
+      "label": "美居账号",
+      "required": true,
+      "placeholder": "手机号或邮箱"
+    },
+    {
+      "key": "password",
+      "type": "password",
+      "label": "美居密码",
+      "required": true
+    },
+    {
+      "key": "hosts",
+      "type": "text",
+      "label": "设备 IP（可选）",
+      "required": false,
+      "placeholder": "192.168.1.50,192.168.1.51",
+      "help": "局域网广播被路由器挡住时，填设备 IP 手动发现"
+    }
+  ],
+  "permissions": [
+    "lan:broadcast",
+    "lan:udp:6445",
+    "lan:udp:20086",
+    "lan:tcp:6444",
+    "lan:tcp:20086",
+    "cloud:mp-prod.smartmidea.net",
+    "storage"
+  ]
+}

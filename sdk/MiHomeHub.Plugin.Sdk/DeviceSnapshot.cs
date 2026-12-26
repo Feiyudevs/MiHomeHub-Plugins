@@ -37,19 +37,57 @@ public sealed class DeviceSnapshot
     /// <summary>家电当前状态的一句话（待机 / 洗涤中 / 已暂停 …）。</summary>
     public string? Status { get; init; }
 
-    /// <summary>电量百分比（扫地机等自带电池的设备）；读不到留 null。</summary>
+    /// <summary>品牌自己写的协议能力说明；为空时界面按品类兜底文案。</summary>
+    public string CapabilityText { get; init; } = "";
+
     public int? BatteryPercent { get; init; }
 
     public int? WaterLevel { get; init; }
 
     public int? MopMode { get; init; }
 
+    /// <summary>多筒洗衣机各桶状态；单筒设备留空。</summary>
+    public IReadOnlyList<ApplianceDrumSnapshot>? Drums { get; init; }
+
+    /// <summary>多筒洗衣机当前选中的桶原始码；单筒为 null。</summary>
+    public int? SelectedBucket { get; init; }
+
     /// <summary>扫地机实测能力表；非扫地机留 null。</summary>
     public VacuumCapability? Vacuum { get; set; }
+
+    /// <summary>洗地机状态；非洗地机留 null。</summary>
+    public FloorWasherState? FloorWasher { get; set; }
+
+    /// <summary>窗帘当前开合度（0–100）；非窗帘留 null。</summary>
+    public double? CurtainPosition { get; set; }
 
     /// <summary>抓到的原始字段（键用小写英文，排障区原样展示）；界面不读。</summary>
     public IReadOnlyDictionary<string, object?> Raw { get; init; } =
         new Dictionary<string, object?>(StringComparer.Ordinal);
+
+    /// <summary>自定义面板（panel()）声明的字段当前值，键是 panel item 的 key；没有自定义面板时留空。</summary>
+    public IReadOnlyDictionary<string, object?> Props { get; init; } =
+        new Dictionary<string, object?>(StringComparer.Ordinal);
+}
+
+/// <summary>多筒洗衣机一个桶的界面快照。</summary>
+public sealed class ApplianceDrumSnapshot
+{
+    public int Bucket { get; init; }
+    public string Name { get; init; } = "";
+    public bool Power { get; init; }
+    public bool Running { get; init; }
+    public bool Paused { get; init; }
+    public string Status { get; init; } = "待机";
+    public int? RemainingMinutes { get; init; }
+    public int Progress { get; init; }
+    public int Program { get; init; } = -1;
+    public int Param1 { get; init; } = -1;
+    public int Param2 { get; init; } = -1;
+    public int WaterLevel { get; init; } = -1;
+    public bool HasParam1 { get; init; }
+    public bool HasParam2 { get; init; }
+    public bool HasWaterLevel { get; init; }
 }
 
 /// <summary>扫地机实测能力：哪几项真的可读可写、耗材寿命与能力位。</summary>

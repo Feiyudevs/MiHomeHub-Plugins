@@ -39,15 +39,24 @@ foreach ($meta in @($metas)) {
         $releasedAt = $prev.releasedAt
     }
 
+    $runtimeRaw = if ($m.PSObject.Properties.Name -contains 'runtime') { [string]$m.runtime } else { '' }
+    $isJs = ($runtimeRaw -eq 'js') -or ($runtimeRaw -eq '' -and [string]::IsNullOrWhiteSpace([string]$m.assembly) -and ([string]$m.entry) -match '\.js$')
+    $contributors = @()
+    if ($m.PSObject.Properties.Name -contains 'contributors' -and $m.contributors) {
+        $contributors = @($m.contributors | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    }
+
     $plugins.Add([ordered]@{
         id             = $m.id
         name           = $m.name
         description    = $m.description
         author         = $m.author
+        contributors   = $contributors
         version        = $m.version
         license        = $m.license
         minHostVersion = $m.minHostVersion
-        sdkVersion     = $m.sdkVersion
+        runtime        = if ($isJs) { 'js' } else { 'csharp' }
+        sdkVersion     = "$($m.sdkVersion)"
         didPrefix      = $m.didPrefix
         categories     = @($m.categories)
         confirmation   = [bool]$m.confirmation
