@@ -140,7 +140,7 @@ function Test-Manifest($Path, [string]$DirName) {
     }
     if (-not (Has-Prop $m 'id')) { return $null }
 
-    $allowed = @($required) + @('runtime', 'sdkVersion', 'assembly', 'contributors', 'authActions')
+    $allowed = @($required) + @('runtime', 'sdkVersion', 'assembly', 'contributors', 'authActions', 'capabilities')
     foreach ($prop in $m.PSObject.Properties.Name) {
         if ($allowed -notcontains $prop) { Add-Err "$rel 含未定义字段 $prop" }
     }
@@ -246,6 +246,21 @@ function Test-Manifest($Path, [string]$DirName) {
                 if ([string]::IsNullOrWhiteSpace($action.label)) { Add-Err "$rel authActions.label 不能为空" }
                 if ($actionKeys -contains $action.key) { Add-Err "$rel authActions.key 重复：$($action.key)" }
                 $actionKeys += $action.key
+            }
+        }
+    }
+
+    if (Has-Prop $m 'capabilities') {
+        if ($m.capabilities -isnot [array]) {
+            Add-Err "$rel capabilities 必须是数组（如 [\"service\"]，没有填 []）"
+        } else {
+            foreach ($cap in $m.capabilities) {
+                if ($cap -isnot [string] -or $cap -notin @('service')) {
+                    Add-Err "$rel capabilities 含未知能力：$cap（目前只支持 service）"
+                }
+            }
+            if (($m.capabilities | Select-Object -Unique).Count -ne $m.capabilities.Count) {
+                Add-Err "$rel capabilities 有重复项"
             }
         }
     }
@@ -366,6 +381,15 @@ if (Test-Path $pluginsDir) {
                 }
             }
         }
+    }
+}
+
+# ---------- plugins/README.md 目录中文对照表（只警告） ----------
+$updateReadme = Join-Path $Root 'tools/update-plugins-readme.ps1'
+if (Test-Path $updateReadme) {
+    & pwsh -NoProfile -File $updateReadme -Root $Root -Check | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Add-Warn 'plugins/README.md 与插件清单不一致：请运行 pwsh tools/update-plugins-readme.ps1 更新目录中文对照表'
     }
 }
 

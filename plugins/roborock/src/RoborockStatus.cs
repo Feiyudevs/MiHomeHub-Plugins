@@ -115,14 +115,22 @@ internal static class RoborockStatus
         if (dps == null) return new DeviceSnapshot { Online = false };
 
         int? Get(int key) =>
-            dps[key.ToString(System.Globalization.CultureInfo.InvariantCulture)] is JsonValue v
-            && v.TryGetValue<int>(out var number)
-                ? number
-                : null;
+            dps[key.ToString(System.Globalization.CultureInfo.InvariantCulture)] switch
+            {
+                JsonValue v when v.TryGetValue<int>(out var number) => number,
+                // 个别机型把 deviceStatus 的数值写成字符串，和数字一样认
+                JsonValue v when v.TryGetValue<string>(out var text)
+                                 && int.TryParse(text, System.Globalization.NumberStyles.Integer,
+                                     System.Globalization.CultureInfo.InvariantCulture, out var parsed) => parsed,
+                _ => null,
+            };
 
         var state = Get(121);
         var error = Get(120) ?? 0;
         var battery = Get(122);
+        // 云端状态码 101 就是「设备离线」：别把一台真的关机的扫地机画成在线
+        if (state == 101)
+            return new DeviceSnapshot { Online = false, Running = false, Status = "设备离线" };
         var statusText = error > 0 && state != 8 && state != 100
             ? $"故障（错误码 {error}）"
             : StateName(state);

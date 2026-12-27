@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>MiHomeHub.Plugin.Csg</AssemblyName>
+    <RootNamespace>MiHomeHub.Plugin.Csg</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- SDK 由宿主提供，不打进插件包 -->
+    <ProjectReference Include="..\..\..\sdk\MiHomeHub.Plugin.Sdk\MiHomeHub.Plugin.Sdk.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 生活服务插件共用的统一快照 / 异常 / 工具层 -->
+    <Compile Include="..\..\_shared\*.cs" Link="_shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

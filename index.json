@@ -6,10 +6,10 @@
     {
       "id": "gree",
       "name": "格力",
-      "description": "格力空调接入：局域网直连零账号可用，可选登录 Gree+ 账号兜底云端。",
-      "author": "MiHomeHub",
+      "description": "格力空调接入：支持发现并控制家中的格力空调。",
+      "author": "Feiyu",
       "contributors": [
-        "MiHomeHub"
+        "Feiyu"
       ],
       "version": "1.0.0",
       "license": "GPL-3.0-only",
@@ -123,10 +123,10 @@
     {
       "id": "midea",
       "name": "美的",
-      "description": "美的美居设备接入：局域网发现与直控，V3 设备登录美居账号获取密钥。真实品牌插件示例。",
-      "author": "MiHomeHub",
+      "description": "美的美居设备接入：支持空调、洗衣机、干衣机、蒸烤箱、冰箱、热水器等美的设备。",
+      "author": "Feiyu",
       "contributors": [
-        "MiHomeHub"
+        "Feiyu"
       ],
       "version": "1.0.0",
       "license": "GPL-3.0-only",
@@ -186,10 +186,10 @@
     {
       "id": "roborock",
       "name": "石头",
-      "description": "石头扫地机、洗地机接入：邮箱验证码登录后同步云端设备，局域网 / MQTT 控制。",
-      "author": "MiHomeHub",
+      "description": "石头扫地机、洗地机接入：支持发现并控制家中的石头扫地机与洗地机。",
+      "author": "Feiyu",
       "contributors": [
-        "MiHomeHub"
+        "Feiyu"
       ],
       "version": "1.0.0",
       "license": "GPL-3.0-only",

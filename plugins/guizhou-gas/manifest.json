@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "guizhou-gas",
+  "name": "贵州燃气",
+  "description": "贵州燃气查询：支持查询燃气户号、余额应缴、月度账单与缴费记录。",
+  "author": "Feiyu",
+  "contributors": ["Feiyu"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "csharp",
+  "sdkVersion": "1.0.0",
+  "didPrefix": "guizhou-gas:",
+  "assembly": "MiHomeHub.Plugin.GuizhouGas.dll",
+  "entry": "MiHomeHub.Plugin.GuizhouGas.GuizhouGasPlugin",
+  "capabilities": ["service"],
+  "categories": ["other"],
+  "confirmation": false,
+  "auth": [
+    {
+      "key": "callback",
+      "type": "text",
+      "label": "回调链接",
+      "required": true,
+      "placeholder": "微信授权后跳转的页面链接，粘贴到这里",
+      "help": "先点「获取授权链接」并复制到微信「文件传输助手」里打开授权，再把跳转后的页面链接粘贴回来点「登录并绑定」"
+    }
+  ],
+  "authActions": [
+    {
+      "key": "authorizeLink",
+      "label": "获取授权链接"
+    }
+  ],
+  "permissions": [
+    "cloud:bc.shulianhuiyun.com",
+    "cloud:open.weixin.qq.com",
+    "storage"
+  ]
+}

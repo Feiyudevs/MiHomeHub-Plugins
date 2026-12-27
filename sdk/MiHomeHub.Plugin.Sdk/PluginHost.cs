@@ -59,7 +59,11 @@ public interface IBrandPlugin
 /// <param name="Ok">是否成功。</param>
 /// <param name="DeviceCount">授权后账号下的设备数；与设备无关的授权填 0。</param>
 /// <param name="Detail">给用户看的一句话（成功提示或失败原因，不含敏感信息）。</param>
-public sealed record PluginAuthResult(bool Ok, int DeviceCount, string Detail);
+public sealed record PluginAuthResult(bool Ok, int DeviceCount, string Detail)
+{
+    /// <summary>辅助动作需要给用户展示 / 复制的链接（如授权链接）；为空表示没有。</summary>
+    public string Link { get; init; } = "";
+}
 
 /// <summary>
 /// 可选的登录能力：manifest.json 的 <c>auth</c> 声明了表单字段时，插件实现本接口。

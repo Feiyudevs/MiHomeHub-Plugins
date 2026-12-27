@@ -136,7 +136,8 @@ if ($Runtime -eq "js") {
   Write-Host "  1) 编辑 plugins/$Id/index.js 实现 discover / read / write（需要登录再加 authorize）"
   Write-Host "  2) 补全 manifest.json 的 permissions / auth / confirmation 与 README.md"
   Write-Host "  3) 用 MIHOMEHUB_PLUGIN_DEV_DIR 指向 plugins/$Id 本地调试，改完点「重新加载」即生效"
-  Write-Host "  4) 运行 pwsh tools/validate.ps1，全绿后提 PR；分享给别人用 pwsh tools/package.ps1 生成 .mhplugin"
+  Write-Host "  4) 运行 pwsh tools/update-plugins-readme.ps1 更新 plugins/README.md 中文品牌对照表"
+  Write-Host "  5) 运行 pwsh tools/validate.ps1，全绿后提 PR；分享给别人用 pwsh tools/package.ps1 生成 .mhplugin"
   exit 0
 }
 
@@ -183,4 +184,5 @@ Write-Host "  assembly : $assembly.dll"
 Write-Host "下一步："
 Write-Host "  1) 编辑 plugins/$Id/src/${pascal}Plugin.cs 实现 Discover / Read / Write（需要登录再实现 IPluginAuthFlow）"
 Write-Host "  2) 补全 manifest.json 的 permissions / auth / confirmation 与 README.md"
-Write-Host "  3) 运行 pwsh tools/validate.ps1，全绿后提 PR"
+Write-Host "  3) 运行 pwsh tools/update-plugins-readme.ps1 更新 plugins/README.md 中文品牌对照表"
+Write-Host "  4) 运行 pwsh tools/validate.ps1，全绿后提 PR"

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>MiHomeHub.Plugin.StateGrid</AssemblyName>
+    <RootNamespace>MiHomeHub.Plugin.StateGrid</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- SDK 由宿主提供，不打进插件包 -->
+    <ProjectReference Include="..\..\..\sdk\MiHomeHub.Plugin.Sdk\MiHomeHub.Plugin.Sdk.csproj" Private="false" />
+    <!-- 国网 App 通道的国密加解密（随插件包一起发布，不依赖宿主） -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 生活服务插件共用的统一快照 / 异常 / 工具层 -->
+    <Compile Include="..\..\_shared\*.cs" Link="_shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

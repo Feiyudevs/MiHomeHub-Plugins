@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "state-grid",
+  "name": "国家电网（95598）",
+  "description": "国家电网（95598）电费查询：支持查询余额欠费、年度账单与逐日电量。",
+  "author": "Feiyu",
+  "contributors": ["Feiyu"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "csharp",
+  "sdkVersion": "1.0.0",
+  "didPrefix": "state-grid:",
+  "assembly": "MiHomeHub.Plugin.StateGrid.dll",
+  "entry": "MiHomeHub.Plugin.StateGrid.StateGridPlugin",
+  "capabilities": ["service"],
+  "categories": ["other"],
+  "confirmation": false,
+  "auth": [
+    {
+      "key": "account",
+      "type": "text",
+      "label": "网上国网账号 / 手机号",
+      "required": true,
+      "placeholder": "输入账号或手机号"
+    },
+    {
+      "key": "password",
+      "type": "password",
+      "label": "密码",
+      "required": true,
+      "placeholder": "输入登录密码",
+      "help": "密码由插件加密保存在宿主凭据里，会话过期时自动重登"
+    },
+    {
+      "key": "smsCode",
+      "type": "text",
+      "label": "短信验证码（新设备验证时填）",
+      "required": false,
+      "placeholder": "首次登录需要短信验证时填入",
+      "help": "首次在新设备登录时国网会发短信验证码；填入后再次点「登录并绑定」即可（清空验证码再点可重新发送）"
+    }
+  ],
+  "authActions": [],
+  "permissions": [
+    "cloud:www.95598.cn",
+    "cloud:csc-service.sgcc.com.cn",
+    "storage"
+  ]
+}

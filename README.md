@@ -40,11 +40,16 @@ AI 会接着带你走完剩下的流程，你只在手机上按它说的点几�
 
 **第 4 步：调试与安装（AI 写好插件后）**
 
-AI 写完 `plugins/<品牌id>/index.js` 并跑通校验后，会让你把插件装进 MiHomeHub 试一下，从简到繁任选一种：
+AI 写完 `plugins/<品牌id>/index.js` 并跑通校验后，会让你把插件装进 MiHomeHub 试一下，可以自己动手，也可以交给 AI：
 
-- **最省事：手动放插件文件夹（不用环境变量、不用打包、不用命令）**：把整个 `plugins/<品牌id>/` 文件夹复制到 `%APPDATA%\Feiyu\MiHomeHub\plugins\<品牌id>\<版本号>\`（在资源管理器地址栏粘贴 `%APPDATA%\Feiyu\MiHomeHub\plugins` 回车就能打开），重启 MiHomeHub，**设置 → 第三方 → 插件** 列表里就有它了；AI 改完 `index.js` 后，把文件复制覆盖过去，在插件页点一下按钮重新加载（或重启 MiHomeHub）即可生效。
-- **手动压缩成 zip 导入（分享给朋友也这样）**：把插件文件夹（`manifest.json` + `index.js` 等）右键压缩成 `.zip`；在 MiHomeHub 的 **设置 → 第三方 → 插件 → 从文件安装** 里选中这个 zip 即可安装。直接压缩整个插件文件夹也行（多一层文件夹也能识别）；zip 后缀保持 `.zip` 或改成 `.mhplugin` 都可以，从文件安装两种都认。
-- **让 AI 一条命令调试（改代码最快）**：不用打包、不用安装，让 AI 把插件文件夹设为 MiHomeHub 的本地调试目录（设置环境变量 `MIHOMEHUB_PLUGIN_DEV_DIR`，值是插件文件夹的完整路径，例如 `D:\MiHomeHub-Plugins\plugins\haiXin`），然后重启 MiHomeHub，**设置 → 第三方 → 插件** 最前面就会多出一个带「本地调试」标记的插件。AI 改完 `index.js` 后，你点一下按钮重新加载就生效，不用重新打包。
+**你手动做（不用碰命令）**
+
+- **最简单，手动放插件文件夹**：把整个 `plugins/<品牌id>/` 文件夹复制到 `%APPDATA%\Feiyu\MiHomeHub\plugins\<品牌id>\<版本号>\`（在资源管理器地址栏粘贴 `%APPDATA%\Feiyu\MiHomeHub\plugins` 回车就能打开），重启 MiHomeHub，**设置 → 第三方 → 插件中心**，列表里就有它了；AI 改完 `index.js` 后，把文件复制覆盖过去，在插件页点一下按钮重新加载（或重启 MiHomeHub）即可生效。
+- **手动压缩 zip 导入（分享给朋友也这样）**：把插件文件夹（`manifest.json` + `index.js` 等）右键压缩成 `.zip`；在 MiHomeHub 的 **设置 → 第三方 → 插件 → 从文件安装** 里选中这个 zip 即可安装。直接压缩整个插件文件夹也行（多一层文件夹也能识别）；zip 后缀保持 `.zip` 或改成 `.mhplugin` 都可以，从文件安装两种都认。
+
+**让 AI 做（把命令丢给它）**
+
+- **AI 一条命令调试（改代码最快）**：不用打包、不用安装，让 AI 把插件文件夹设为 MiHomeHub 的本地调试目录（设置环境变量 `MIHOMEHUB_PLUGIN_DEV_DIR`，值是插件文件夹的完整路径，例如 `D:\MiHomeHub-Plugins\plugins\haiXin`），然后重启 MiHomeHub，**设置 → 第三方 → 插件中心**，最前面就会多出一个带「本地调试」标记的插件。AI 改完 `index.js` 后，你点一下按钮重新加载就生效，不用重新打包。
 - **让 AI 打安装包（最接近正式安装）**：让 AI 执行 `pwsh tools/package.ps1`，生成 `artifacts/packages/<id>-<版本>.mhplugin` 文件；在 MiHomeHub 的 **设置 → 第三方 → 插件 → 从文件安装** 里选中它即可安装。这个 `.mhplugin` 也可以直接发给朋友安装。
 
 装好后按 AI 给的清单试一遍：**登录 → 看读数 → 点一下控制 → 重启 MiHomeHub 再看一次**。哪一步不对就把现象或报错告诉 AI，它改完你再点「重新加载」或重新安装即可。
@@ -107,6 +112,7 @@ AI 写完 `plugins/<品牌id>/index.js` 并跑通校验后，会让你把插件�
 
 | 想了解           | 看这里                                                  |
 | ------------- | ---------------------------------------------------- |
+| 有哪些品牌 / 中文对照 | [plugins/README.md](plugins/README.md)（自动生成）        |
 | 零基础让 AI 做插件   | [docs/ai-plugin-guide.md](docs/ai-plugin-guide.md)   |
 | 给 AI 的任务书     | [AI-PROMPT.md](AI-PROMPT.md)                         |
 | JS 插件怎么写、怎么调试 | [docs/plugin-dev-js.md](docs/plugin-dev-js.md)       |
@@ -118,6 +124,7 @@ AI 写完 `plugins/<品牌id>/index.js` 并跑通校验后，会让你把插件�
 
 ```
 plugins/<id>/       做好的插件（_ 开头是示例，不打包上架）
+plugins/README.md   插件目录与中文品牌对照表（自动生成，逛仓库先看这个）
 templates/          新插件模板（默认 JS）
 tools/              校验、打包、发布脚本
 docs/               开发文档和审核清单

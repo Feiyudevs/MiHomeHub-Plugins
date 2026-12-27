@@ -59,8 +59,10 @@ foreach ($meta in @($metas)) {
         sdkVersion     = "$($m.sdkVersion)"
         didPrefix      = $m.didPrefix
         categories     = @($m.categories)
+        capabilities   = if ($m.PSObject.Properties.Name -contains 'capabilities') { @($m.capabilities) } else { @() }
         confirmation   = [bool]$m.confirmation
         auth           = @($m.auth)
+        authActions    = if ($m.PSObject.Properties.Name -contains 'authActions') { @($m.authActions) } else { @() }
         permissions    = @($m.permissions)
         downloadUrl    = "https://github.com/$Repo/releases/download/$($meta.tag)/$($meta.fileName)"
         sha256         = $meta.sha256

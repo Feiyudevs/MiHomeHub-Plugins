@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "csg-south",
+  "name": "南方电网（南网在线）",
+  "description": "南方电网（南网在线）电费查询：支持查询余额欠费、逐日电量、年度账单与缴费记录。",
+  "author": "Feiyu",
+  "contributors": ["Feiyu"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "csharp",
+  "sdkVersion": "1.0.0",
+  "didPrefix": "csg-south:",
+  "assembly": "MiHomeHub.Plugin.Csg.dll",
+  "entry": "MiHomeHub.Plugin.Csg.CsgPlugin",
+  "capabilities": ["service"],
+  "categories": ["other"],
+  "confirmation": false,
+  "auth": [
+    {
+      "key": "phone",
+      "type": "text",
+      "label": "手机号",
+      "required": true,
+      "placeholder": "输入南网在线绑定的手机号",
+      "help": "填写登录南网在线的手机号，先点「获取验证码」再填收到的短信验证码"
+    },
+    {
+      "key": "smsCode",
+      "type": "text",
+      "label": "短信验证码",
+      "required": true,
+      "placeholder": "输入短信验证码"
+    }
+  ],
+  "authActions": [
+    {
+      "key": "sendCode",
+      "label": "获取验证码"
+    }
+  ],
+  "permissions": [
+    "cloud:95598.csg.cn",
+    "storage"
+  ]
+}

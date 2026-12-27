@@ -30,12 +30,22 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
     public const string Prefix = "roborock:";
 
     private const int MinReadIntervalMs = 5_000;
+    /// <summary>本地连不上时改看云端状态：云端清单的兜底刷新最短间隔，别每拍都打石头云。</summary>
+    private const int CloudFallbackRefreshMs = 30_000;
+    /// <summary>连接失败后后台重找 IP 的窗口与最短间隔（与内置实现同口径）。</summary>
+    private static readonly TimeSpan RediscoverWindow = TimeSpan.FromSeconds(8);
+    private const long RediscoverMinIntervalMs = 30_000;
     private const int DefaultDndStartHour = 22;
     private const int DefaultDndEndHour = 8;
 
     private readonly IPluginHost _host;
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim _scanGate = new(1, 1);
+    private readonly object _mapLock = new();
+    private long _lastRediscoveryAt = -RediscoverMinIntervalMs;
+    private int _rediscoveryRunning;
+    private long _lastCloudFallbackAt = -CloudFallbackRefreshMs;
+    private int _cloudFallbackRunning;
     private RoborockDyadApi? _dyad;
     private bool _disposed;
     private volatile bool _authExpired;
@@ -108,8 +118,8 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
                         ? AuthMessage
                         : !supported
                             ? "仅识别品类"
-                            : wetDry || vacuum
-                                ? (e.Failures >= 2 && e.LastError.Length > 0 ? $"本地连接失败：{e.LastError}" : "")
+                            : wetDry || e.Ip.Length > 0
+                                ? (e.Failures >= 2 && e.LastError.Length > 0 ? $"本地连接失败：{e.LastError}（已按云端状态显示）" : "")
                                 : "等局域网发现 IP",
                 };
             })
@@ -120,16 +130,45 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
     private Dictionary<string, string> LoadMap()
     {
         var raw = _host.GetCredential("state");
-        if (string.IsNullOrWhiteSpace(raw)) return new Dictionary<string, string>(StringComparer.Ordinal);
-        try
+        if (!string.IsNullOrWhiteSpace(raw))
         {
-            return JsonSerializer.Deserialize<Dictionary<string, string>>(raw)
-                   ?? new Dictionary<string, string>(StringComparer.Ordinal);
+            try
+            {
+                return JsonSerializer.Deserialize<Dictionary<string, string>>(raw)
+                       ?? new Dictionary<string, string>(StringComparer.Ordinal);
+            }
+            catch (JsonException)
+            {
+                // state 损坏：继续按旧版扁平凭据试着恢复
+            }
         }
-        catch (JsonException)
+        // 旧版内置石头迁到插件时，宿主把扁平键（devices / key:duid / token …）原样搬进了插件凭据；
+        // 这里按已知键名拼回一份完整状态并落成 state，用户升级后不用重新登录
+        var legacy = LoadLegacyMap();
+        if (legacy.Count > 0) SaveMap(legacy);
+        return legacy;
+    }
+
+    private Dictionary<string, string> LoadLegacyMap()
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var key in new[] { "email", "token", "u", "s", "h", "a", "k", "mqtt", "home_id", "base", "hosts" })
         {
-            return new Dictionary<string, string>(StringComparer.Ordinal);
+            var value = _host.GetCredential(key);
+            if (!string.IsNullOrEmpty(value)) map[key] = value;
         }
+        var devices = _host.GetCredential("devices") ?? "";
+        if (devices.Length == 0) return map;
+        map["devices"] = devices;
+        foreach (var duid in devices.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            foreach (var prefix in new[] { "key", "name", "model", "pv", "ip", "cat", "dps", "status", "online" })
+            {
+                var value = _host.GetCredential($"{prefix}:{duid}");
+                if (!string.IsNullOrEmpty(value)) map[$"{prefix}:{duid}"] = value;
+            }
+        }
+        return map;
     }
 
     private void SaveMap(Dictionary<string, string> map) =>
@@ -154,7 +193,7 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
                     localKey,
                     model,
                     map.TryGetValue($"pv:{duid}", out var pv) ? pv : "",
-                    true,
+                    map.TryGetValue($"online:{duid}", out var savedOnline) ? savedOnline != "0" : true,
                     ParseStatus(map.TryGetValue($"status:{duid}", out var statusJson) ? statusJson : ""),
                     category,
                     savedDps),
@@ -420,8 +459,10 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
 
             if (entry.Ip.Length == 0)
             {
-                if (entry.Info.Status != null) return RoborockStatus.FromCloudStatus(entry.Info.Status);
-                throw new RoborockLocalException("还没发现这台扫地机的局域网 IP（确认与电脑同网段）");
+                RequestRediscovery();
+                entry.Snapshot = CloudFallback(entry);
+                entry.LastReadAt = now;
+                return entry.Snapshot;
             }
 
             entry.Client ??= new RoborockLocalClient(entry.Ip, entry.Info.LocalKey, entry.Info.Pv);
@@ -444,15 +485,17 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
                 entry.Failures++;
                 entry.LastError = ex.Message;
                 entry.LastReadAt = now;
+                RequestRediscovery();
                 if (entry.Failures < 2)
                 {
                     if (entry.Snapshot != null) return entry.Snapshot;
                     entry.Snapshot = new DeviceSnapshot { Online = true };
                     return entry.Snapshot;
                 }
-                var offline = new DeviceSnapshot { Online = false, Running = false, Status = "设备离线" };
-                entry.Snapshot = offline;
-                return offline;
+                // 本地连着失败两次不代表设备离线：改以云端清单的在线状态 + deviceStatus 兜底，
+                // 云端明确说离线才显示离线；局域网重发现在后台继续，网络恢复后下一拍就切回本地实时状态
+                entry.Snapshot = CloudFallback(entry);
+                return entry.Snapshot;
             }
         }
         finally
@@ -802,6 +845,121 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
         return RoborockDyadStatus.FromDatapoints(values, entry.Info.Dps);
     }
 
+    /// <summary>
+    /// 本地读不到时的云端兜底快照：云端清单标了离线的才显示「设备离线」，
+    /// 在线就按 deviceStatus 给出电量与运行状态；顺手触发一拍节流的云端状态刷新。
+    /// </summary>
+    private DeviceSnapshot CloudFallback(Entry entry)
+    {
+        RequestCloudRefresh();
+        if (!entry.Info.Online)
+            return new DeviceSnapshot { Online = false, Running = false, Status = "设备离线" };
+        if (entry.Info.Status != null) return RoborockStatus.FromCloudStatus(entry.Info.Status);
+        return new DeviceSnapshot { Online = true, Status = "在线" };
+    }
+
+    /// <summary>后台刷新云端设备清单（只更新在线状态与 deviceStatus，不动本地 IP / 连接与已有快照）。</summary>
+    private void RequestCloudRefresh()
+    {
+        var now = Environment.TickCount64;
+        if (now - Interlocked.Read(ref _lastCloudFallbackAt) < CloudFallbackRefreshMs) return;
+        if (Interlocked.Exchange(ref _cloudFallbackRunning, 1) == 1) return;
+        Interlocked.Exchange(ref _lastCloudFallbackAt, now);
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await RefreshCloudStatusAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (RoborockCloudException ex) when (ex.IsAuthExpired)
+            {
+                SetAuthState(true, "石头登录已过期，重新登录后恢复");
+            }
+            catch (Exception ex) when (ex is RoborockCloudException or System.Net.Http.HttpRequestException
+                                           or TaskCanceledException or OperationCanceledException)
+            {
+                // 云端暂时不可达：保留上次落盘的在线状态与 deviceStatus，下一拍本地照常重连
+                _ = ex;
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _cloudFallbackRunning, 0);
+            }
+        });
+    }
+
+    private async Task RefreshCloudStatusAsync(CancellationToken ct)
+    {
+        var snapshot = LoadMap();
+        if (!snapshot.TryGetValue("token", out var token) || token.Length == 0) return;
+        if (!int.TryParse(snapshot.GetValueOrDefault("home_id"), out var homeId) || homeId <= 0) return;
+        var baseUrl = snapshot.TryGetValue("base", out var savedBase) && savedBase.Length > 0
+            ? savedBase
+            : "https://cniot.roborock.com";
+        var user = new RoborockUserData
+        {
+            Token = token,
+            U = snapshot.GetValueOrDefault("u", ""),
+            S = snapshot.GetValueOrDefault("s", ""),
+            H = snapshot.GetValueOrDefault("h", ""),
+            A = snapshot.GetValueOrDefault("a", ""),
+            K = snapshot.GetValueOrDefault("k", ""),
+            MqttUrl = snapshot.GetValueOrDefault("mqtt", ""),
+            BaseUrl = baseUrl,
+        };
+        if (!user.IsComplete) return;
+
+        var devices = await RoborockCloudClient.GetDevicesAsync(user, homeId, ct).ConfigureAwait(false);
+        lock (_mapLock)
+        {
+            var map = LoadMap();
+            SaveDevices(map, devices);
+            SaveMap(map);
+        }
+        foreach (var device in devices)
+        {
+            if (_entries.TryGetValue(device.Duid, out var entry))
+            {
+                entry.Info = device;
+            }
+            else
+            {
+                _entries[device.Duid] = new Entry
+                {
+                    Info = device,
+                    Ip = snapshot.TryGetValue($"ip:{device.Duid}", out var ip) ? ip ?? "" : "",
+                };
+            }
+        }
+        SetAuthState(false, "");
+    }
+
+    /// <summary>连接失败 / 没拿到 IP 时后台再听一轮 UDP 广播，换到新地址后下一拍就能接上（30 秒最多一次）。</summary>
+    private void RequestRediscovery()
+    {
+        var now = Environment.TickCount64;
+        if (now - Interlocked.Read(ref _lastRediscoveryAt) < RediscoverMinIntervalMs) return;
+        if (Interlocked.Exchange(ref _rediscoveryRunning, 1) == 1) return;
+        Interlocked.Exchange(ref _lastRediscoveryAt, now);
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                if (_disposed) return;
+                var found = await ListenAsync(RediscoverWindow, CancellationToken.None).ConfigureAwait(false);
+                if (found.Count > 0) ApplyFoundIps(found);
+            }
+            catch (Exception)
+            {
+                // 后台重发现失败不抛给读取方：下一拍照常重连
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _rediscoveryRunning, 0);
+            }
+        });
+    }
+
     private void ReplaceEntries(IReadOnlyList<RoborockCloudDevice> devices)
     {
         foreach (var entry in _entries.Values)
@@ -831,6 +989,7 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
             map[$"cat:{device.Duid}"] = device.Category;
             map[$"dps:{device.Duid}"] = device.Dps is { Count: > 0 } ? string.Join(",", device.Dps) : "";
             map[$"status:{device.Duid}"] = device.Status?.ToJsonString() ?? "";
+            map[$"online:{device.Duid}"] = device.Online ? "1" : "0";
         }
         var keep = devices.Select(d => d.Duid).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var key in map.Keys.ToList())
@@ -842,7 +1001,8 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
                 || key.StartsWith("model:", StringComparison.Ordinal) || key.StartsWith("pv:", StringComparison.Ordinal)
                 || key.StartsWith("ip:", StringComparison.Ordinal) || key.StartsWith("cat:", StringComparison.Ordinal)
                 || key.StartsWith("dps:", StringComparison.Ordinal)
-                || key.StartsWith("status:", StringComparison.Ordinal))
+                || key.StartsWith("status:", StringComparison.Ordinal)
+                || key.StartsWith("online:", StringComparison.Ordinal))
             {
                 if (!keep.Contains(duid)) map.Remove(key);
             }
