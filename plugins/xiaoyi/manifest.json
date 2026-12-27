@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "xiaoyi",
+  "name": "小翼管家",
+  "description": "小翼管家摄像头接入：支持查看小翼管家摄像头实时画面。",
+  "author": "Feiyu",
+  "contributors": ["Feiyu"],
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "minHostVersion": "1.1.8",
+  "runtime": "js",
+  "entry": "index.js",
+  "didPrefix": "xiaoyi:",
+  "categories": ["camera"],
+  "confirmation": false,
+  "auth": [
+    {
+      "key": "mobile",
+      "type": "text",
+      "label": "手机号",
+      "required": true,
+      "placeholder": "小翼管家登录手机号",
+      "help": "先点「获取验证码」，再填收到的短信验证码"
+    },
+    {
+      "key": "smsCode",
+      "type": "text",
+      "label": "短信验证码",
+      "required": true,
+      "placeholder": "短信验证码"
+    }
+  ],
+  "authActions": [
+    { "key": "send_code", "label": "获取验证码" }
+  ],
+  "permissions": [
+    "cloud:ehome.21cn.com",
+    "storage"
+  ]
+}

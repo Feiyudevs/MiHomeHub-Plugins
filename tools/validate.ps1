@@ -83,7 +83,7 @@ $PermissionPattern = '^(lan:(broadcast|udp:\d{1,5}|tcp:\d{1,5}|mdns)|cloud:[a-z0
 $Categories = @(
     'ac', 'washer', 'dryer', 'oven', 'vacuum', 'mopping-machine', 'refrigerator',
     'lamp', 'water-heater', 'dishwasher', 'air-purifier', 'humidifier', 'dehumidifier',
-    'feeder', 'curtain', 'sensor', 'switch', 'other'
+    'feeder', 'curtain', 'sensor', 'switch', 'camera', 'other'
 )
 $AuthTypes = @('text', 'password', 'token', 'select', 'qr')
 

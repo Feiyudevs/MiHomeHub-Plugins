@@ -132,6 +132,16 @@ throw new Error('NotSupported: ' + command.kind);
 
 - 协议失败抛普通 `Error('说明')`，宿主会把消息报给用户。
 
+### cameraStream(deviceId, options)（摄像头插件可选）
+
+品类为 `camera` 的插件导出 `cameraStream(deviceId, options)`：宿主复用米家摄像头监控画面 UI 与播放链路，打开画面时调用它换取直播地址（`options.high` 为是否优先高清）。返回 `{ url }`，失败返回 `{ error }`；`url` 支持 rtsp / rtmp / http(s) 等 go2rtc 可拉流的源。
+
+```js
+cameraStream(deviceId, options) {
+  return { url: 'rtsp://...' };   // 或 { error: '登录已失效' }
+}
+```
+
 ### panel(deviceId)（可选：自定义面板 / 自己写 UI）
 
 标准品类（空调 / 洗衣机 / 灯 / 开关…）的面板表达不了这台设备时（例如油烟机、特定净水器、带专有档位的厨电），额外导出 `panel(deviceId)`，返回一个**扁平控件数组**；宿主会把它自动渲染成详情页面板，不需要你写任何界面代码：
@@ -216,7 +226,8 @@ panel(deviceId) {
 
 工具函数：
 
-- `host.md5(str)` / `host.sha1(str)` / `host.sha256(str)`：返回小写十六进制摘要
+- `host.md5(str)` / `host.sha1(str)` / `host.sha256(str)` / `host.hmacSha256(key, str)`：返回小写十六进制摘要
+- `host.aes256CbcEncrypt(key, iv, str)`：AES-256-CBC（PKCS7）加密，返回小写十六进制
 - `host.base64Encode(str)` / `host.base64Decode(str)`
 - `host.uuid()`
 - `console.log / info / warn / error`：等价于 `host.log('info' / 'warn' / 'error', ...)`

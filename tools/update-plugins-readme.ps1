@@ -31,6 +31,7 @@ $categoryLabels = [ordered]@{
     'humidifier'      = '加湿器'
     'dehumidifier'    = '除湿机'
     'feeder'          = '喂食器'
+    'camera'          = '摄像头'
     'curtain'         = '窗帘'
     'sensor'          = '传感器'
     'switch'          = '开关'
