@@ -27,6 +27,11 @@
         "properties": {
           "id": { "type": "string" },
           "name": { "type": "string" },
+          "visibility": {
+            "type": "string",
+            "enum": ["public", "hidden"],
+            "description": "市场展示状态；hidden 插件仍保留下载地址，但客户端应默认从公开列表过滤"
+          },
           "description": { "type": "string" },
           "author": { "type": "string" },
           "contributors": { "type": "array", "items": { "type": "string" } },

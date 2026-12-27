@@ -75,6 +75,104 @@ public sealed class PluginServiceDescriptor
 
     /// <summary>服务版本（可选）。</summary>
     public string Version { get; set; } = "";
+
+    /// <summary>
+    /// 明细页的声明式区块（可选）：按顺序描述这一页由哪些块组成（指标卡、提示条、页签、月历、账单、明细、阶梯价……）。
+    /// 留空时宿主按类型走默认布局；这里只描述「摆哪些块、叫什么标题、绑定哪个字段」，样式与布局由宿主统一渲染。
+    /// </summary>
+    public List<PluginServiceBlock>? Blocks { get; set; }
+}
+
+/// <summary>明细页可用的声明式区块类型（<see cref="PluginServiceBlock.Type"/>）。</summary>
+public static class PluginServiceBlockTypes
+{
+    /// <summary>指标卡行：由 <see cref="PluginServiceBlock.Items"/> 逐项声明标签与绑定字段。</summary>
+    public const string Metrics = "metrics";
+    /// <summary>提示条：显示运行时错误或快照的 note；登录失效时宿主自动带「重新登录」按钮。</summary>
+    public const string Notice = "notice";
+    /// <summary>通用条目列表：快递包裹、话费明细等，绑定快照的 entries。</summary>
+    public const string Entries = "entries";
+    /// <summary>页签容器：子页签写在 <see cref="PluginServiceBlock.Tabs"/>，每个页签自身又是一个区块。</summary>
+    public const string Tabs = "tabs";
+    /// <summary>逐日用量月历：绑定快照的 dailyUsages，带月合计与翻月。</summary>
+    public const string Calendar = "calendar";
+    /// <summary>月度账单与缴费记录：绑定快照的 bills / payments，带按年翻看。</summary>
+    public const string Bills = "bills";
+    /// <summary>电价 / 气价 / 水价与阶梯计费：绑定快照的 tariff。</summary>
+    public const string Tariff = "tariff";
+}
+
+/// <summary>指标卡 / 区块里数值的展示格式（<see cref="PluginServiceBlockItem.Format"/>）。</summary>
+public static class PluginServiceFormats
+{
+    /// <summary>金额：¥12.34（默认用于 balance / arrears / currentBill / lastPayment）。</summary>
+    public const string Money = "money";
+    /// <summary>数字：最多两位小数，可再拼 <see cref="PluginServiceBlockItem.Unit"/>。</summary>
+    public const string Number = "number";
+    /// <summary>原样文本。</summary>
+    public const string Text = "text";
+    /// <summary>日期：yyyy-MM-dd。</summary>
+    public const string Date = "date";
+}
+
+/// <summary>区块可以绑定的快照字段名（<see cref="PluginServiceBlock.Field"/> / <see cref="PluginServiceBlockItem.Field"/>）。</summary>
+public static class PluginServiceFields
+{
+    public const string Balance = "balance";
+    public const string Arrears = "arrears";
+    public const string CurrentBill = "currentBill";
+    public const string YearUsage = "yearUsage";
+    public const string LastPayment = "lastPayment";
+    public const string LastPaymentDate = "lastPaymentDate";
+    public const string LastPaymentAmount = "lastPaymentAmount";
+    public const string DueDate = "dueDate";
+    public const string Note = "note";
+    public const string DailyUsages = "dailyUsages";
+    public const string Bills = "bills";
+    public const string Payments = "payments";
+    public const string Entries = "entries";
+    public const string Tariff = "tariff";
+    public const string Readings = "readings";
+}
+
+/// <summary>指标卡行里的一张卡：标签 + 绑定的快照字段（或直接给 <see cref="Value"/>）。</summary>
+public sealed class PluginServiceBlockItem
+{
+    /// <summary>卡片标题；留空时宿主按字段生成（如 balance →「账户余额」、currentBill →「上月账单（11月）」）。</summary>
+    public string Label { get; set; } = "";
+    /// <summary>绑定的快照字段，取值见 <see cref="PluginServiceFields"/>。</summary>
+    public string Field { get; set; } = "";
+    /// <summary>展示格式，取值见 <see cref="PluginServiceFormats"/>；留空时按字段推断。</summary>
+    public string Format { get; set; } = "";
+    /// <summary>数值单位（如 kWh、m³），追加在数字后面。</summary>
+    public string Unit { get; set; } = "";
+    /// <summary>不绑定字段时直接展示的固定文本（优先级低于 <see cref="Field"/>）。</summary>
+    public string Value { get; set; } = "";
+}
+
+/// <summary>
+/// 明细页里一个声明式区块。不同的 <see cref="Type"/> 只读取自己用到的字段：
+/// metrics 用 Items；notice 用 Text / 快照 note；tabs 用 Tabs；calendar / bills / entries / tariff 用 Field、Title、EmptyText、Unit。
+/// 宿主会忽略未知的 Type 声明，插件可以逐步扩展。
+/// </summary>
+public sealed class PluginServiceBlock
+{
+    /// <summary>区块类型，取值见 <see cref="PluginServiceBlockTypes"/>。</summary>
+    public string Type { get; set; } = "";
+    /// <summary>区块或页签标题（如「年度账单」「明细记录」「电价与阶梯计费」）。</summary>
+    public string Title { get; set; } = "";
+    /// <summary>绑定的快照字段，取值见 <see cref="PluginServiceFields"/>；留空用该类型的默认绑定。</summary>
+    public string Field { get; set; } = "";
+    /// <summary>提示条的固定文本（notice 用；留空时优先显示运行时错误、其次显示快照的 note）。</summary>
+    public string Text { get; set; } = "";
+    /// <summary>没有数据时的占位文案（calendar / bills / entries 用）。</summary>
+    public string EmptyText { get; set; } = "";
+    /// <summary>数值单位（calendar 的用量单位等，留空按服务类型推断）。</summary>
+    public string Unit { get; set; } = "";
+    /// <summary>指标卡行的卡片列表（metrics 用）。</summary>
+    public List<PluginServiceBlockItem>? Items { get; set; }
+    /// <summary>子页签列表（tabs 用）：每个元素都是一个完整的区块声明，Title 作为页签标题。</summary>
+    public List<PluginServiceBlock>? Tabs { get; set; }
 }
 
 /// <summary>一次抓取请求：插件用 <see cref="AccountNo"/> 与 <see cref="Credentials"/> 里的登录凭据查询，凭据由插件通过 host 读写。</summary>

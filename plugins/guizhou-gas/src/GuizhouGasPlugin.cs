@@ -47,7 +47,47 @@ public sealed class GuizhouGasServiceProvider : IPluginServiceProvider, IPluginS
         },
         AccountLabel = "燃气户号",
         AccountPlaceholder = "登录后自动同步绑定户号，也可手动填写燃气户号",
-        Version = "1.0.0",
+        Version = "1.0.1",
+        Blocks = new List<PluginServiceBlock>
+        {
+            new()
+            {
+                Type = PluginServiceBlockTypes.Metrics,
+                Items = new List<PluginServiceBlockItem>
+                {
+                    new() { Field = PluginServiceFields.CurrentBill },
+                    new() { Label = "账户余额", Field = PluginServiceFields.Balance, Format = PluginServiceFormats.Money },
+                    new() { Label = "当前欠费", Field = PluginServiceFields.Arrears, Format = PluginServiceFormats.Money },
+                    new()
+                    {
+                        Label = "今年用气",
+                        Field = PluginServiceFields.YearUsage,
+                        Format = PluginServiceFormats.Number,
+                        Unit = "m³",
+                    },
+                },
+            },
+            new() { Type = PluginServiceBlockTypes.Notice },
+            new()
+            {
+                Type = PluginServiceBlockTypes.Tabs,
+                Tabs = new List<PluginServiceBlock>
+                {
+                    new()
+                    {
+                        Type = PluginServiceBlockTypes.Bills,
+                        Title = "年度账单",
+                        Field = PluginServiceFields.Bills,
+                    },
+                },
+            },
+            new()
+            {
+                Type = PluginServiceBlockTypes.Tariff,
+                Title = "气价与阶梯计费",
+                Field = PluginServiceFields.Tariff,
+            },
+        },
     };
 
     public Task<PluginAuthResult> RunAuthActionAsync(string action, IReadOnlyDictionary<string, string> fields,

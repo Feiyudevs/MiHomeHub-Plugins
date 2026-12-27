@@ -5,7 +5,7 @@
   "description": "南方电网（南网在线）电费查询：支持查询余额欠费、逐日电量、年度账单与缴费记录。",
   "author": "Feiyu",
   "contributors": ["Feiyu"],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "GPL-3.0-only",
   "minHostVersion": "1.1.8",
   "runtime": "csharp",

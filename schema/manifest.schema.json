@@ -17,6 +17,11 @@
     },
     "name": { "type": "string", "minLength": 1, "maxLength": 32 },
     "description": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "visibility": {
+      "type": "string",
+      "enum": ["public", "hidden"],
+      "description": "市场展示状态：public 公开显示；hidden 不出现在市场列表，但仍可通过下载地址或插件文件安装"
+    },
     "author": { "type": "string", "minLength": 1, "maxLength": 64 },
     "contributors": {
       "type": "array",

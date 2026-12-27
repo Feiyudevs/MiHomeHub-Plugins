@@ -140,7 +140,7 @@ function Test-Manifest($Path, [string]$DirName) {
     }
     if (-not (Has-Prop $m 'id')) { return $null }
 
-    $allowed = @($required) + @('runtime', 'sdkVersion', 'assembly', 'contributors', 'authActions', 'capabilities')
+    $allowed = @($required) + @('runtime', 'sdkVersion', 'assembly', 'contributors', 'authActions', 'capabilities', 'visibility')
     foreach ($prop in $m.PSObject.Properties.Name) {
         if ($allowed -notcontains $prop) { Add-Err "$rel 含未定义字段 $prop" }
     }
@@ -159,6 +159,9 @@ function Test-Manifest($Path, [string]$DirName) {
     }
     if ($m.name -isnot [string] -or $m.name.Length -gt 32) { Add-Err "$rel name 必填且不超过 32 字" }
     if ($m.description -isnot [string] -or $m.description.Length -gt 120) { Add-Err "$rel description 必填且不超过 120 字" }
+    if (Has-Prop $m 'visibility' -and $m.visibility -notin @('public', 'hidden')) {
+        Add-Err "$rel visibility 只能为 public 或 hidden：$($m.visibility)"
+    }
     if ($m.author -isnot [string] -or $m.author.Length -gt 64) { Add-Err "$rel author 必填且不超过 64 字" }
     if (Has-Prop $m 'contributors') {
         if ($m.contributors -isnot [array]) {

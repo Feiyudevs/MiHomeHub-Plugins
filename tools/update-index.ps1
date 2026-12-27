@@ -49,6 +49,7 @@ foreach ($meta in @($metas)) {
     $plugins.Add([ordered]@{
         id             = $m.id
         name           = $m.name
+        visibility     = if ($m.PSObject.Properties.Name -contains 'visibility' -and $m.visibility -eq 'hidden') { 'hidden' } else { 'public' }
         description    = $m.description
         author         = $m.author
         contributors   = $contributors

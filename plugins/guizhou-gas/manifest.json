@@ -5,7 +5,7 @@
   "description": "贵州燃气查询：支持查询燃气户号、余额应缴、月度账单与缴费记录。",
   "author": "Feiyu",
   "contributors": ["Feiyu"],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "GPL-3.0-only",
   "minHostVersion": "1.1.8",
   "runtime": "csharp",

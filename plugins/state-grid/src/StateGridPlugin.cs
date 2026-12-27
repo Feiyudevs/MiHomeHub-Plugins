@@ -56,7 +56,54 @@ public sealed class StateGridServiceProvider : IPluginServiceProvider, IPluginSe
         },
         AccountLabel = "缴费户号",
         AccountPlaceholder = "登录后自动同步绑定户号，也可手动填写缴费户号",
-        Version = "1.0.0",
+        Version = "1.0.1",
+        Blocks = new List<PluginServiceBlock>
+        {
+            new()
+            {
+                Type = PluginServiceBlockTypes.Metrics,
+                Items = new List<PluginServiceBlockItem>
+                {
+                    new() { Field = PluginServiceFields.CurrentBill },
+                    new() { Label = "账户余额", Field = PluginServiceFields.Balance, Format = PluginServiceFormats.Money },
+                    new() { Label = "当前欠费", Field = PluginServiceFields.Arrears, Format = PluginServiceFormats.Money },
+                    new()
+                    {
+                        Label = "今年用电",
+                        Field = PluginServiceFields.YearUsage,
+                        Format = PluginServiceFormats.Number,
+                        Unit = "kWh",
+                    },
+                },
+            },
+            new() { Type = PluginServiceBlockTypes.Notice },
+            new()
+            {
+                Type = PluginServiceBlockTypes.Tabs,
+                Tabs = new List<PluginServiceBlock>
+                {
+                    new()
+                    {
+                        Type = PluginServiceBlockTypes.Calendar,
+                        Title = "逐日用电",
+                        Field = PluginServiceFields.DailyUsages,
+                        Unit = "kWh",
+                    },
+                    new()
+                    {
+                        Type = PluginServiceBlockTypes.Bills,
+                        Title = "年度账单",
+                        Field = PluginServiceFields.Bills,
+                    },
+                },
+            },
+            new()
+            {
+                Type = PluginServiceBlockTypes.Tariff,
+                Title = "电价与阶梯计费",
+                Field = PluginServiceFields.Tariff,
+            },
+        },
     };
 
     // ===== 登录 =====

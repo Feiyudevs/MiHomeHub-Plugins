@@ -258,6 +258,7 @@ pwsh tools/package.ps1    # 打出 artifacts/packages/<id>-<version>.mhplugin（
 
 - **分享给朋友**：把 `.mhplugin` 发给对方，让对方在 MiHomeHub「设置 → 第三方 → 接入设置 → 插件 → 从文件安装」里选中即可；已装插件也能在插件行点「导出」再分享。
 - **上架市场**：把 `plugins/<id>/` 提 PR 到本仓库，合并后 CI 自动打包、发布 Release 并刷新 `index.json`，所有用户刷新插件清单就能安装；想支持更多设备时改版本号再提 PR。
+- **隐藏发布**：在 `manifest.json` 增加 `"visibility": "hidden"`。插件仍会打包并写入 `index.json`，下载地址可用，但客户端市场应默认过滤此项；适合测试用户或定向分享。
 - 感谢你为社区出的这一份力，欢迎分享你的杰作！
 
 ---
