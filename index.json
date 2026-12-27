@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T11:08:39Z",
+  "generatedAt": "2026-12-27T12:19:59Z",
   "revoked": [],
   "plugins": [
     {
@@ -49,10 +49,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/csg-south-v1.0.1/csg-south-1.0.1.mhplugin",
-      "sha256": "46a0f6c47f8323fa2ec1dbc0328c2feb576fbfee136de7627d7507f23c4356d2",
-      "size": 60035,
+      "sha256": "877a9fadc000120fd8ee15b7e27dd5e9d127cb01239ea13c12e2e4846cfe2de0",
+      "size": 60046,
       "tag": "csg-south-v1.0.1",
-      "releasedAt": "2026-12-27T11:08:39Z",
+      "releasedAt": "2026-12-27T12:19:59Z",
       "source": "official"
     },
     {
@@ -169,10 +169,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/gree-v1.0.0/gree-1.0.0.mhplugin",
-      "sha256": "f84c7a74e73c57e49ae07b99874a071799080b8c47496c506eb22b4fa0fdb167",
-      "size": 70189,
+      "sha256": "0d35d70eeb6982b429a1bb75e36de988f8ba28567985e447b0693a3daa58986e",
+      "size": 70195,
       "tag": "gree-v1.0.0",
-      "releasedAt": "2026-12-27T11:08:39Z",
+      "releasedAt": "2026-12-27T12:19:59Z",
       "source": "official"
     },
     {
@@ -215,10 +215,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/guizhou-gas-v1.0.1/guizhou-gas-1.0.1.mhplugin",
-      "sha256": "2d7c265b040259441448976f1dba436748887879bd8e1f35e1135dd982852b3e",
-      "size": 61971,
+      "sha256": "cf6b2805da41b253f27200bedcfd58fdf16d6dff28127ebd1f14b40cb4348550",
+      "size": 61973,
       "tag": "guizhou-gas-v1.0.1",
-      "releasedAt": "2026-12-27T11:08:39Z",
+      "releasedAt": "2026-12-27T12:19:59Z",
       "source": "official"
     },
     {
@@ -307,10 +307,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/haier-v1.0.0/haier-1.0.0.mhplugin",
-      "sha256": "df6dbefa62440f149e4a9c418f264db33d9c2617c7f99d458612a8a966ca8874",
-      "size": 60757,
+      "sha256": "7fb368d2119628e25edada74cdfd422d6278c566c1484d3b0685e3bf27739f3c",
+      "size": 60765,
       "tag": "haier-v1.0.0",
-      "releasedAt": "2026-12-27T11:08:39Z",
+      "releasedAt": "2026-12-27T12:19:59Z",
       "source": "official"
     },
     {
@@ -373,10 +373,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/midea-v1.0.0/midea-1.0.0.mhplugin",
-      "sha256": "1f18e8b4c1c5656744546fa7a6818a12f6cc4b0c5a56da87a76b27019bdadee4",
-      "size": 99184,
+      "sha256": "f6cfcd1cdd84913dcb4a22ffe0875d6d4af49d29008a25a8f5b7a5c3f0464d02",
+      "size": 99192,
       "tag": "midea-v1.0.0",
-      "releasedAt": "2026-12-27T11:08:39Z",
+      "releasedAt": "2026-12-27T12:19:59Z",
       "source": "official"
     },
     {
@@ -438,10 +438,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/roborock-v1.0.1/roborock-1.0.1.mhplugin",
-      "sha256": "ef41c46f89f0cb4e64889489fa068a6e05d8706c5a7f89e73af7489b132604ff",
-      "size": 80317,
+      "sha256": "5e6cf91aa5c4be1331ca69e3720c5141a66397765fc02cf2d901be478f7bdaf9",
+      "size": 80322,
       "tag": "roborock-v1.0.1",
-      "releasedAt": "2026-12-27T11:08:39Z",
+      "releasedAt": "2026-12-27T12:19:59Z",
       "source": "official"
     },
     {
@@ -496,10 +496,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/state-grid-v1.0.1/state-grid-1.0.1.mhplugin",
-      "sha256": "34b53010f7c55abc16fe913c85c8655016e947949ef636c431805f598fd71b6d",
-      "size": 2732222,
+      "sha256": "69f07ede446ce16415e5ab28b54fe3ba631fd5989b70b277249ec718bd54f457",
+      "size": 2732227,
       "tag": "state-grid-v1.0.1",
-      "releasedAt": "2026-12-27T11:08:39Z",
+      "releasedAt": "2026-12-27T12:19:59Z",
       "source": "official"
     },
     {
@@ -604,10 +604,62 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/tuya-v1.0.0/tuya-1.0.0.mhplugin",
-      "sha256": "d9e5e70a95680391a544ddff14c474213ec08801b41376832ed7f3ab951cd060",
-      "size": 61202,
+      "sha256": "0a7bfaf63ac2d309a39ffb23d3e3154c383603e99dec36b5f23babc55c4577af",
+      "size": 61210,
       "tag": "tuya-v1.0.0",
-      "releasedAt": "2026-12-27T11:08:39Z",
+      "releasedAt": "2026-12-27T12:19:59Z",
+      "source": "official"
+    },
+    {
+      "id": "xiaoyi",
+      "name": "小翼管家",
+      "visibility": "public",
+      "description": "小翼管家摄像头接入：支持查看小翼管家摄像头实时画面。",
+      "author": "Feiyu",
+      "contributors": [
+        "Feiyu"
+      ],
+      "version": "1.0.0",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "js",
+      "sdkVersion": "",
+      "didPrefix": "xiaoyi:",
+      "categories": [
+        "camera"
+      ],
+      "capabilities": null,
+      "confirmation": false,
+      "auth": [
+        {
+          "key": "mobile",
+          "type": "text",
+          "label": "手机号",
+          "required": true,
+          "placeholder": "小翼管家登录手机号",
+          "help": "先点「获取验证码」，再填收到的短信验证码"
+        },
+        {
+          "key": "smsCode",
+          "type": "text",
+          "label": "短信验证码",
+          "required": true,
+          "placeholder": "短信验证码"
+        }
+      ],
+      "authActions": {
+        "key": "send_code",
+        "label": "获取验证码"
+      },
+      "permissions": [
+        "cloud:ehome.21cn.com",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/xiaoyi-v1.0.0/xiaoyi-1.0.0.mhplugin",
+      "sha256": "98ff4a1070f2be9f3ea099cabf7279941a22962ccf2a18db0b68f32907be421b",
+      "size": 18132,
+      "tag": "xiaoyi-v1.0.0",
+      "releasedAt": "2026-12-27T12:19:59Z",
       "source": "official"
     }
   ]
