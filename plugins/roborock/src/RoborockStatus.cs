@@ -81,13 +81,16 @@ internal static class RoborockStatus
 
         // 能力表先按状态回包里出现过的字段认：这几项能读就有得写，
         // 勿扰 / 耗材 / 固件能力位还要额外命令，由品牌客户端补齐
+        var dockCapabilities = DetectDockFunctions(status);
         var capability = new VacuumCapability
         {
             HasFan = status.ContainsKey("fan_power"),
             HasWater = status.ContainsKey("water_box_mode"),
             HasMop = status.ContainsKey("mop_mode"),
-            HasDock = status.ContainsKey("dock_type"),
-            HasDry = status.ContainsKey("dry_status"),
+            HasDock = dockCapabilities.HasDock,
+            HasDustCollect = dockCapabilities.DustCollect,
+            HasMopWash = dockCapabilities.MopWash,
+            HasDry = dockCapabilities.Dry,
         };
         Describe(capability);
 
@@ -100,9 +103,47 @@ internal static class RoborockStatus
             FanLevel = Int(status, "fan_power"),
             WaterLevel = Int(status, "water_box_mode"),
             MopMode = Int(status, "mop_mode"),
+            // 基站运行态：状态字段非 0 就算在跑；字段缺省时集尘 / 洗拖布用状态码兜底。
+            // 支持的功能在空闲时必须给 false（不能留 null），否则跑完一次后磁贴会一直停在运行中
+            DustCollecting = capability.HasDustCollect
+                ? RunningFlag(status, "dust_collection_status") ?? (state == 22)
+                : null,
+            MopWashing = capability.HasMopWash
+                ? RunningFlag(status, "wash_status") ?? (state is 23 or 25)
+                : null,
+            MopDrying = capability.HasDry
+                ? RunningFlag(status, "dry_status") ?? false
+                : null,
             Vacuum = capability,
             Raw = raw,
         };
+    }
+
+    /// <summary>
+    /// 基站支持哪几项功能。优先按 <c>dock_type</c> 归类（官方 App 的基站能力模型）：
+    /// 状态回包里不一定每拍都带集尘 / 洗拖布字段，只靠「字段出现」会漏成只剩烘干。
+    /// 分类：1/5 纯集尘；2 纯洗拖布；3/6 集尘 + 洗拖布；其余带基站的型号都是集尘 + 洗拖布 + 烘干。
+    /// 没报 dock_type（或为 0）的老设备退回按字段是否出现判断。
+    /// </summary>
+    private static (bool HasDock, bool DustCollect, bool MopWash, bool Dry) DetectDockFunctions(JsonObject status)
+    {
+        var dockCode = Int(status, "dock_type") ?? 0;
+        if (dockCode > 0)
+        {
+            var pureCollect = dockCode is 1 or 5;
+            var pureWash = dockCode is 2;
+            var collectWash = dockCode is 3 or 6;
+            var collectWashDry = !pureCollect && !pureWash && !collectWash;
+            return (true,
+                pureCollect || collectWash || collectWashDry,
+                pureWash || collectWash || collectWashDry,
+                collectWashDry);
+        }
+
+        var dust = status.ContainsKey("dust_collection_status") || status.ContainsKey("auto_dust_collection");
+        var wash = status.ContainsKey("wash_status") || status.ContainsKey("wash_phase") || status.ContainsKey("wash_ready");
+        var dry = status.ContainsKey("dry_status");
+        return (dust || wash || dry, dust, wash, dry);
     }
 
     /// <summary>
@@ -224,6 +265,8 @@ internal static class RoborockStatus
         if (capability.HasFan) items.Add("吸力档");
         if (capability.HasWater) items.Add("水量档");
         if (capability.HasMop) items.Add("拖布模式");
+        if (capability.HasDustCollect) items.Add("集尘");
+        if (capability.HasMopWash) items.Add("洗拖布");
         if (capability.HasDry) items.Add("拖布烘干");
         if (capability.HasDock) items.Add("基座状态");
         if (capability.HasDnd) items.Add("勿扰时段");
@@ -236,4 +279,8 @@ internal static class RoborockStatus
 
     private static int? Int(JsonObject obj, string key) =>
         obj[key] is JsonValue value && value.TryGetValue<int>(out var number) ? number : null;
+
+    /// <summary>状态字段非 0 视为正在运行；字段缺省返回 null，交给状态码兜底。</summary>
+    private static bool? RunningFlag(JsonObject obj, string key) =>
+        Int(obj, key) is { } value ? value > 0 : null;
 }

@@ -120,11 +120,53 @@ internal sealed class RoborockLocalClient : IDisposable
     /// <summary>关勿扰：命令本身不带参数，时段留在设备上，下次开启沿用。</summary>
     public Task<JsonNode?> CloseDndTimerAsync(CancellationToken ct) => SendAsync("close_dnd_timer", null, ct);
 
+    // ---------- 基站功能：集尘 / 洗拖布 / 烘干，各自独立启停（与石头 App 的「基站功能」一致） ----------
+
+    /// <summary>开始集尘（<c>app_start_collect_dust</c>，无参数）。</summary>
+    public Task<JsonNode?> StartCollectDustAsync(CancellationToken ct) => SendAsync("app_start_collect_dust", null, ct);
+
+    /// <summary>停止集尘（<c>app_stop_collect_dust</c>）。</summary>
+    public Task<JsonNode?> StopCollectDustAsync(CancellationToken ct) => SendAsync("app_stop_collect_dust", null, ct);
+
+    /// <summary>开始洗拖布（<c>app_start_wash</c>，无参数）。</summary>
+    public Task<JsonNode?> StartWashAsync(CancellationToken ct) => SendAsync("app_start_wash", null, ct);
+
+    /// <summary>停止洗拖布（<c>app_stop_wash</c>）。</summary>
+    public Task<JsonNode?> StopWashAsync(CancellationToken ct) => SendAsync("app_stop_wash", null, ct);
+
+    /// <summary>开始烘干（<c>app_set_dryer_status</c>，参数是对象 <c>{"status":1}</c>，不是数组）。</summary>
+    public Task<JsonNode?> StartDryAsync(CancellationToken ct) =>
+        SendAsync("app_set_dryer_status", new JsonObject { ["status"] = 1 }, ct);
+
+    /// <summary>停止烘干（<c>app_set_dryer_status</c>，<c>{"status":0}</c>）。</summary>
+    public Task<JsonNode?> StopDryAsync(CancellationToken ct) =>
+        SendAsync("app_set_dryer_status", new JsonObject { ["status"] = 0 }, ct);
+
+    // ---------- 选区清洁：地图 / 房间表 + 按房间号下发 ----------
+
+    /// <summary>多楼层地图列表（<c>get_multi_maps_list</c>）：新固件在 map_info[].rooms 里直接带房间名。</summary>
+    public Task<JsonNode?> GetMultiMapsListAsync(CancellationToken ct) => SendAsync("get_multi_maps_list", null, ct);
+
+    /// <summary>房间映射（<c>get_room_mapping</c>）：每项是 [segment_id, 云端房间 id(, 序号)]。</summary>
+    public Task<JsonNode?> GetRoomMappingAsync(CancellationToken ct) => SendAsync("get_room_mapping", null, ct);
+
+    /// <summary>
+    /// 选区清洁（<c>app_segment_clean</c>）：参数是「只装一个对象的数组」：
+    /// <c>[{"segments":[16,17],"repeat":1}]</c>，segments 是选中房间的 segment_id。
+    /// </summary>
+    public Task<JsonNode?> StartSegmentCleanAsync(IReadOnlyList<int> segments, CancellationToken ct)
+    {
+        var ids = new JsonArray();
+        foreach (var segment in segments) ids.Add(segment);
+        return SendAsync("app_segment_clean",
+            new JsonArray(new JsonObject { ["segments"] = ids, ["repeat"] = 1 }), ct);
+    }
+
     /// <summary>
     /// 发一条 RPC。<c>result</c> 原样返回（<c>get_status</c> 是数组、动作类命令通常是 <c>ok</c>），
     /// 云端 / 设备给的 <c>error</c> 会转成一句可读的异常。
     /// </summary>
-    public async Task<JsonNode?> SendAsync(string method, JsonArray? parameters, CancellationToken ct)
+    public async Task<JsonNode?> SendAsync(string method, JsonNode? parameters, CancellationToken ct)
     {
         await _gate.WaitAsync(ct);
         try

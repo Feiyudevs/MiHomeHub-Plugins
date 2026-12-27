@@ -258,7 +258,7 @@ internal static class RoborockProtocol
     /// 普通 RPC 的载荷：<c>{"dps":{"101":"{...}"},"t":时间戳}</c>。
     /// 内层必须是<b>压缩后的 JSON 字符串</b>（带转义），设备按这个形状取命令。
     /// </summary>
-    public static byte[] BuildRequestPayload(int requestId, string method, JsonArray? parameters, int timestamp)
+    public static byte[] BuildRequestPayload(int requestId, string method, JsonNode? parameters, int timestamp)
     {
         var inner = new JsonObject
         {

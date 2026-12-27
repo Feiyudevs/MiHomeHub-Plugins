@@ -46,6 +46,11 @@ public sealed class DeviceSnapshot
 
     public int? MopMode { get; init; }
 
+    /// <summary>扫地机基站是否正在集尘 / 洗拖布 / 烘干；读不到留 null。</summary>
+    public bool? DustCollecting { get; init; }
+    public bool? MopWashing { get; init; }
+    public bool? MopDrying { get; init; }
+
     /// <summary>多筒洗衣机各桶状态；单筒设备留空。</summary>
     public IReadOnlyList<ApplianceDrumSnapshot>? Drums { get; init; }
 
@@ -90,6 +95,9 @@ public sealed class ApplianceDrumSnapshot
     public bool HasWaterLevel { get; init; }
 }
 
+/// <summary>扫地机地图里的一间房：SegmentId 用来下发选区清洁，Name 是官方 App 的房间名。</summary>
+public sealed record VacuumRoom(int SegmentId, string Name);
+
 /// <summary>扫地机实测能力：哪几项真的可读可写、耗材寿命与能力位。</summary>
 public sealed class VacuumCapability
 {
@@ -97,8 +105,13 @@ public sealed class VacuumCapability
     public bool HasWater { get; set; }
     public bool HasMop { get; set; }
     public bool HasDock { get; set; }
+    public bool HasDustCollect { get; set; }
+    public bool HasMopWash { get; set; }
     public bool HasDry { get; set; }
     public bool HasDnd { get; set; }
+
+    /// <summary>当前地图的房间表（选区清洁用）；读不到时为空表。</summary>
+    public IReadOnlyList<VacuumRoom> Rooms { get; set; } = Array.Empty<VacuumRoom>();
     public bool DndEnabled { get; set; }
     public int DndStartHour { get; set; } = 22;
     public int DndStartMinute { get; set; }

@@ -5,7 +5,7 @@
   "description": "石头扫地机、洗地机接入：支持发现并控制家中的石头扫地机与洗地机。",
   "author": "Feiyu",
   "contributors": ["Feiyu"],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "GPL-3.0-only",
   "minHostVersion": "1.1.8",
   "runtime": "csharp",

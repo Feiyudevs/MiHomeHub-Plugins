@@ -352,6 +352,7 @@ if (Test-Path $pluginsDir) {
     foreach ($dir in Get-ChildItem $pluginsDir -Directory | Sort-Object Name) {
         $manifestPath = Join-Path $dir.FullName 'manifest.json'
         if (-not (Test-Path $manifestPath)) {
+            if ($dir.Name.StartsWith('_')) { continue }
             Add-Err "plugins/$($dir.Name) 缺少 manifest.json"
             continue
         }

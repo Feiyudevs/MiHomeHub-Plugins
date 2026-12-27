@@ -311,6 +311,36 @@ internal static class RoborockCloudClient
         return homeId.Value;
     }
 
+    /// <summary>
+    /// 取家里各房间的名字（云端房间 id → 名字，如 2362048 → 客厅）。
+    /// 扫地机的 <c>get_room_mapping</c> 只给 segment_id ↔ 云端房间 id，要靠这张表把名字翻出来；
+    /// 拿不到（接口变动 / 网络失败）返回空表，调用方退回「房间 N」，不影响选区清洁本身。
+    /// </summary>
+    public static async Task<Dictionary<string, string>> GetRoomNamesAsync(
+        string baseUrl, string token, string email, CancellationToken ct)
+    {
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            var response = await RequestAsync(HttpMethod.Get, baseUrl, "/api/v1/getHomeDetail", null, email, ct,
+                new Dictionary<string, string> { ["Authorization"] = token });
+            if (response?["data"] is not JsonObject data || data["rooms"] is not JsonArray rooms) return names;
+            foreach (var room in rooms.OfType<JsonObject>())
+            {
+                var id = room["id"] is JsonValue raw && raw.TryGetValue<int>(out var number)
+                    ? number.ToString()
+                    : Str(room, "id");
+                var name = Str(room, "name");
+                if (id.Length > 0 && name.Length > 0) names[id] = name;
+            }
+        }
+        catch (Exception ex) when (ex is RoborockCloudException or HttpRequestException or TaskCanceledException)
+        {
+            // 房间名只是锦上添花：失败就退回「房间 N」，下次轮询再试
+        }
+        return names;
+    }
+
     /// <summary>取家庭下的设备清单（v3 接口，包含非扫地机产品）。</summary>
     public static async Task<List<RoborockCloudDevice>> GetDevicesAsync(
         RoborockUserData user, int homeId, CancellationToken ct)

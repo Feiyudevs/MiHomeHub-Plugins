@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Feiyu
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Collections.Generic;
+
 namespace MiHomeHub.Plugin.Sdk;
 
 /// <summary>标准化的设备动作；插件内部翻译成品牌自己的报文。</summary>
@@ -43,6 +45,18 @@ public enum ThirdPartyCommandKind
 
     /// <summary>扫地机清洁模式（0 边扫边拖 / 1 拖地 / 2 扫地），由插件翻译成吸力 + 水量。</summary>
     VacuumCleanMode,
+
+    /// <summary>扫地机基站集尘：值 1 启动、0 停止。</summary>
+    VacuumDustCollect,
+
+    /// <summary>扫地机基站洗拖布：值 1 启动、0 停止。</summary>
+    VacuumWashMop,
+
+    /// <summary>扫地机基站烘干：值 1 启动、0 停止。</summary>
+    VacuumDryMop,
+
+    /// <summary>扫地机选区清洁：要扫的房间号放在 <see cref="ThirdPartyCommand.Segments"/>，可多选。</summary>
+    VacuumSegmentClean,
 
     /// <summary>蒸烤箱开火：模式 + 温度 + 时长一次下发。</summary>
     Cook,
@@ -118,4 +132,5 @@ public readonly record struct ThirdPartyCommand(
     int? Mode = null,
     int? Temperature = null,
     int? Minutes = null,
-    int? WaterLevel = null);
+    int? WaterLevel = null,
+    IReadOnlyList<int>? Segments = null);

@@ -37,6 +37,8 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
     private const long RediscoverMinIntervalMs = 30_000;
     private const int DefaultDndStartHour = 22;
     private const int DefaultDndEndHour = 8;
+    private const long RoomsRefreshIntervalMs = 5 * 60 * 1000;
+    private const long RoomsRetryIntervalMs = 60 * 1000;
 
     private readonly IPluginHost _host;
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);
@@ -59,6 +61,14 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
         public DeviceSnapshot? Snapshot;
         public VacuumCapability? Capability;
         public long CapabilityAt;
+        public IReadOnlyList<VacuumRoom> Rooms = Array.Empty<VacuumRoom>();
+        public long RoomsAt;
+        public int RoomsMapFlag = -1;
+        public long RoomsFailAt;
+        public long RoomsFailMapFlag = -1;
+        public IReadOnlyDictionary<string, string> CloudRoomNames =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+        public long CloudRoomNamesAt;
         public long LastReadAt;
         public int Failures;
         public string LastError = "";
@@ -504,7 +514,7 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
         }
     }
 
-    private static async Task AttachCapabilityAsync(Entry entry, DeviceSnapshot snapshot, CancellationToken ct)
+    private async Task AttachCapabilityAsync(Entry entry, DeviceSnapshot snapshot, CancellationToken ct)
     {
         if (snapshot.Vacuum is not { } detected) return;
         var capability = entry.Capability ?? detected;
@@ -512,6 +522,8 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
         capability.HasWater = detected.HasWater;
         capability.HasMop = detected.HasMop;
         capability.HasDock = detected.HasDock;
+        capability.HasDustCollect = detected.HasDustCollect;
+        capability.HasMopWash = detected.HasMopWash;
         capability.HasDry = detected.HasDry;
 
         var now = Environment.TickCount64;
@@ -523,7 +535,82 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
             entry.CapabilityAt = now;
         }
         RoborockStatus.Describe(capability);
+        await AttachRoomsAsync(entry, capability, snapshot, ct).ConfigureAwait(false);
         snapshot.Vacuum = capability;
+    }
+
+    /// <summary>
+    /// 把当前地图的房间表挂到能力表上（选区清洁用）：5 分钟或换地图才重读 get_room_mapping / get_multi_maps_list。
+    /// 两条命令各自容错、任一失败只少一份数据，不拖垮 get_status；名字缺了用云端房间名兜底，再没有就「房间 N」。
+    /// </summary>
+    private async Task AttachRoomsAsync(Entry entry, VacuumCapability capability, DeviceSnapshot snapshot, CancellationToken ct)
+    {
+        if (entry.Client == null) return;
+        var now = Environment.TickCount64;
+        var mapFlag = RoborockRooms.CurrentMapFlag(snapshot.Raw);
+        if (entry.Rooms.Count > 0 && entry.RoomsMapFlag == mapFlag
+            && now - entry.RoomsAt < RoomsRefreshIntervalMs)
+        {
+            capability.Rooms = entry.Rooms;
+            return;
+        }
+        if (entry.RoomsFailMapFlag == mapFlag && now - entry.RoomsFailAt < RoomsRetryIntervalMs)
+        {
+            capability.Rooms = entry.Rooms;
+            return;
+        }
+
+        JsonNode? mapping = null;
+        JsonNode? maps = null;
+        var mappingFailed = false;
+        var mapsFailed = false;
+        try { mapping = await entry.Client.GetRoomMappingAsync(ct).ConfigureAwait(false); }
+        catch (Exception ex) when (IsRoomReadFailure(ex)) { mappingFailed = true; }
+        try { maps = await entry.Client.GetMultiMapsListAsync(ct).ConfigureAwait(false); }
+        catch (Exception ex) when (IsRoomReadFailure(ex)) { mapsFailed = true; }
+
+        if (mappingFailed && mapsFailed)
+        {
+            entry.RoomsFailAt = now;
+            entry.RoomsFailMapFlag = mapFlag;
+            capability.Rooms = entry.Rooms;
+            return;
+        }
+
+        var cloudNames = await CloudRoomNamesAsync(entry, now, ct).ConfigureAwait(false);
+        var rooms = RoborockRooms.Build(mapping, maps, mapFlag, cloudNames);
+        entry.Rooms = rooms;
+        entry.RoomsAt = now;
+        entry.RoomsMapFlag = mapFlag;
+        capability.Rooms = rooms;
+    }
+
+    private static bool IsRoomReadFailure(Exception ex) =>
+        ex is RoborockLocalException or TimeoutException or System.IO.IOException
+            or SocketException or ObjectDisposedException or InvalidOperationException;
+
+    /// <summary>云端房间名（云端房间 id → 名字）：没登录态或取不到就返回空表，一小时内不重复请求。</summary>
+    private async Task<IReadOnlyDictionary<string, string>> CloudRoomNamesAsync(Entry entry, long now, CancellationToken ct)
+    {
+        if (entry.CloudRoomNames.Count > 0 && now - entry.CloudRoomNamesAt < 60 * 60 * 1000)
+            return entry.CloudRoomNames;
+        try
+        {
+            var map = LoadMap();
+            if (!map.TryGetValue("token", out var token) || token.Length == 0) return entry.CloudRoomNames;
+            var baseUrl = map.TryGetValue("base", out var savedBase) && savedBase.Length > 0
+                ? savedBase
+                : "https://cniot.roborock.com";
+            var names = await RoborockCloudClient.GetRoomNamesAsync(
+                baseUrl, token, map.GetValueOrDefault("email", ""), ct).ConfigureAwait(false);
+            entry.CloudRoomNamesAt = now;
+            if (names.Count > 0) entry.CloudRoomNames = names;
+        }
+        catch (Exception ex) when (ex is RoborockCloudException or System.Net.Http.HttpRequestException or TaskCanceledException)
+        {
+            // 房间名只是锦上添花：取不到就用「房间 N」，不影响选区清洁下发
+        }
+        return entry.CloudRoomNames;
     }
 
     // ===== 控制 =====
@@ -593,6 +680,36 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
                         break;
                     case ThirdPartyCommandKind.VacuumCleanMode:
                         await ApplyCleanModeAsync(entry, (int)command.Value, ct).ConfigureAwait(false);
+                        break;
+                    case ThirdPartyCommandKind.VacuumDustCollect when command.Value >= 0.5:
+                        await entry.Client.StartCollectDustAsync(ct).ConfigureAwait(false);
+                        ApplyDockOptimistic(entry, dust: true);
+                        break;
+                    case ThirdPartyCommandKind.VacuumDustCollect:
+                        await entry.Client.StopCollectDustAsync(ct).ConfigureAwait(false);
+                        ApplyDockOptimistic(entry, dust: false);
+                        break;
+                    case ThirdPartyCommandKind.VacuumWashMop when command.Value >= 0.5:
+                        await entry.Client.StartWashAsync(ct).ConfigureAwait(false);
+                        ApplyDockOptimistic(entry, wash: true);
+                        break;
+                    case ThirdPartyCommandKind.VacuumWashMop:
+                        await entry.Client.StopWashAsync(ct).ConfigureAwait(false);
+                        ApplyDockOptimistic(entry, wash: false);
+                        break;
+                    case ThirdPartyCommandKind.VacuumDryMop when command.Value >= 0.5:
+                        await entry.Client.StartDryAsync(ct).ConfigureAwait(false);
+                        ApplyDockOptimistic(entry, dry: true);
+                        break;
+                    case ThirdPartyCommandKind.VacuumDryMop:
+                        await entry.Client.StopDryAsync(ct).ConfigureAwait(false);
+                        ApplyDockOptimistic(entry, dry: false);
+                        break;
+                    case ThirdPartyCommandKind.VacuumSegmentClean:
+                        if (command.Segments is not { Count: > 0 } segments)
+                            throw new RoborockLocalException("选区清洁没有选中任何房间");
+                        await entry.Client.StartSegmentCleanAsync(segments, ct).ConfigureAwait(false);
+                        ApplyOptimistic(entry, true, "清扫中");
                         break;
                     default:
                         throw new RoborockLocalException($"扫地机不支持的命令：{command.Kind}");
@@ -698,8 +815,20 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
         entry.LastReadAt = Environment.TickCount64;
     }
 
+    /// <summary>基站功能（集尘 / 洗拖布 / 烘干）下发成功后先翻对应的运行态，下一拍以设备回包校正。</summary>
+    private static void ApplyDockOptimistic(Entry entry, bool? dust = null, bool? wash = null, bool? dry = null)
+    {
+        var current = entry.Snapshot;
+        if (current == null) return;
+        entry.Snapshot = CopyWith(current, current.Running, current.Status,
+            current.FanLevel, current.WaterLevel, current.MopMode,
+            dust ?? current.DustCollecting, wash ?? current.MopWashing, dry ?? current.MopDrying);
+        entry.LastReadAt = Environment.TickCount64;
+    }
+
     private static DeviceSnapshot CopyWith(DeviceSnapshot source, bool? running, string? status,
-        int? fan, int? water, int? mop) => new()
+        int? fan, int? water, int? mop,
+        bool? dustCollecting = null, bool? mopWashing = null, bool? mopDrying = null) => new()
     {
         Online = source.Online,
         Running = running,
@@ -708,6 +837,9 @@ public sealed class RoborockProvider : IThirdPartyProvider, IPluginAuthFlow, IPl
         FanLevel = fan,
         WaterLevel = water,
         MopMode = mop,
+        DustCollecting = dustCollecting ?? source.DustCollecting,
+        MopWashing = mopWashing ?? source.MopWashing,
+        MopDrying = mopDrying ?? source.MopDrying,
         Vacuum = source.Vacuum,
         FloorWasher = source.FloorWasher,
         Raw = source.Raw,
