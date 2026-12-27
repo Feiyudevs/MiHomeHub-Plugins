@@ -45,6 +45,15 @@ foreach ($meta in @($metas)) {
     if ($m.PSObject.Properties.Name -contains 'contributors' -and $m.contributors) {
         $contributors = @($m.contributors | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
     }
+    # 先落到变量里再写进清单：if 表达式直接放在哈希表里时，单项 / 空数组会被 PowerShell 拆成标量或 null
+    $capabilities = @()
+    if ($m.PSObject.Properties.Name -contains 'capabilities' -and $m.capabilities) {
+        $capabilities = @($m.capabilities)
+    }
+    $authActions = @()
+    if ($m.PSObject.Properties.Name -contains 'authActions' -and $m.authActions) {
+        $authActions = @($m.authActions)
+    }
 
     $plugins.Add([ordered]@{
         id             = $m.id
@@ -60,10 +69,10 @@ foreach ($meta in @($metas)) {
         sdkVersion     = "$($m.sdkVersion)"
         didPrefix      = $m.didPrefix
         categories     = @($m.categories)
-        capabilities   = if ($m.PSObject.Properties.Name -contains 'capabilities') { @($m.capabilities) } else { @() }
+        capabilities   = $capabilities
         confirmation   = [bool]$m.confirmation
         auth           = @($m.auth)
-        authActions    = if ($m.PSObject.Properties.Name -contains 'authActions') { @($m.authActions) } else { @() }
+        authActions    = $authActions
         permissions    = @($m.permissions)
         downloadUrl    = "https://github.com/$Repo/releases/download/$($meta.tag)/$($meta.fileName)"
         sha256         = $meta.sha256

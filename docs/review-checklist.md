@@ -19,7 +19,9 @@
 ## 权限与网络
 
 - [ ] `permissions` 最小化：只声明实际使用的局域网端口 / 云端域名
-- [ ] JS 插件里所有 `host.http` 请求域名都能在 `permissions` 的 `cloud:域名` 里找到对应项
+- [ ] JS 插件里所有 `host.http` 请求域名都能在 `permissions` 的 `cloud:域名` 里找到对应项；局域网 HTTP 声明 `lan:http` / `lan:http:<端口>`
+- [ ] UDP 收发声明 `lan:udp:<端口>`（广播另需 `lan:broadcast`），TCP / 局域网 WebSocket / 局域网 MQTT 声明 `lan:tcp:<端口>`，且只访问局域网 / 回环地址；云端 WebSocket / MQTT 主机声明 `cloud:域名`
+- [ ] 长连接（`host.ws` / `host.mqtt`）用完调用 `close()`；自签证书 broker 才用 `insecure: true`，并在 README 注明
 - [ ] `confirmation: true` 仅用于局域网零配置广播发现的品牌；需要账号绑定的品牌为 `false`
 
 ## 凭据与隐私
@@ -34,6 +36,8 @@
 
 - [ ] `validate` 工作流通过（清单 + 禁用 API 扫描；C# 额外编译）
 - [ ] JS 插件的 `discover` / `read` / `write` / `authorize` 都是同步函数，不返回 Promise
+- [ ] 生活服务插件（`capabilities: ["service"]`）只导出 `service` 对象时不要导出 `discover`（否则会被当成品牌设备插件加载）；`descriptor` / `fetch` / `authorize` / `authAction` 等 `service` 方法同样必须同步返回普通对象，错误用 `AUTH:` / `TRANSIENT:` 前缀区分登录失效与临时故障
+- [ ] `authAction` 返回的 `link`、`authorize` 返回的 `accounts` 与 `credentials` 字段齐全；凭据不写进代码、日志或 `host.storage`
 - [ ] `read` 不可读字段省略，不编造值；离线返回 `{ online: false }` 或 `null`
 - [ ] `write` 不支持的能力抛 `Error('NotSupported: ...')`，不静默成功
 - [ ] 没有超大资源文件（图标 < 100KB，仓库总增量合理）

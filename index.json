@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T12:19:59Z",
+  "generatedAt": "2026-12-27T13:15:06Z",
   "revoked": [],
   "plugins": [
     {
       "id": "csg-south",
-      "name": "南方电网（南网在线）",
+      "name": "南方电网",
       "visibility": "public",
-      "description": "南方电网（南网在线）电费查询：支持查询余额欠费、逐日电量、年度账单与缴费记录。",
+      "description": "南方电网电费查询：支持查询余额欠费、逐日电量、年度账单与缴费记录。",
       "author": "Feiyu",
       "contributors": [
         "Feiyu"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
       "license": "GPL-3.0-only",
       "minHostVersion": "1.1.8",
       "runtime": "csharp",
@@ -21,7 +21,9 @@
       "categories": [
         "other"
       ],
-      "capabilities": "service",
+      "capabilities": [
+        "service"
+      ],
       "confirmation": false,
       "auth": [
         {
@@ -40,19 +42,21 @@
           "placeholder": "输入短信验证码"
         }
       ],
-      "authActions": {
-        "key": "sendCode",
-        "label": "获取验证码"
-      },
+      "authActions": [
+        {
+          "key": "sendCode",
+          "label": "获取验证码"
+        }
+      ],
       "permissions": [
         "cloud:95598.csg.cn",
         "storage"
       ],
-      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/csg-south-v1.0.1/csg-south-1.0.1.mhplugin",
-      "sha256": "877a9fadc000120fd8ee15b7e27dd5e9d127cb01239ea13c12e2e4846cfe2de0",
-      "size": 60046,
-      "tag": "csg-south-v1.0.1",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/csg-south-v1.0.2/csg-south-1.0.2.mhplugin",
+      "sha256": "7e55ee532ce261c727779ba99e2b8b50ba525f2bd9fc3a0c34c3b2601673f304",
+      "size": 60005,
+      "tag": "csg-south-v1.0.2",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     },
     {
@@ -73,7 +77,7 @@
       "categories": [
         "ac"
       ],
-      "capabilities": null,
+      "capabilities": [],
       "confirmation": true,
       "auth": [
         {
@@ -144,7 +148,7 @@
           "help": "局域网广播被挡住时，填空调 IP 手动发现"
         }
       ],
-      "authActions": null,
+      "authActions": [],
       "permissions": [
         "lan:broadcast",
         "lan:udp:7000",
@@ -169,10 +173,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/gree-v1.0.0/gree-1.0.0.mhplugin",
-      "sha256": "0d35d70eeb6982b429a1bb75e36de988f8ba28567985e447b0693a3daa58986e",
-      "size": 70195,
+      "sha256": "8c6e79499a992db6ffe490e47d8a30c28c9a8ba3fa2f34b2c46cc6a6ef94d992",
+      "size": 70182,
       "tag": "gree-v1.0.0",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     },
     {
@@ -193,7 +197,9 @@
       "categories": [
         "other"
       ],
-      "capabilities": "service",
+      "capabilities": [
+        "service"
+      ],
       "confirmation": false,
       "auth": [
         {
@@ -205,20 +211,22 @@
           "help": "先点「获取授权链接」并复制到微信「文件传输助手」里打开授权，再把跳转后的页面链接粘贴回来点「登录并绑定」"
         }
       ],
-      "authActions": {
-        "key": "authorizeLink",
-        "label": "获取授权链接"
-      },
+      "authActions": [
+        {
+          "key": "authorizeLink",
+          "label": "获取授权链接"
+        }
+      ],
       "permissions": [
         "cloud:bc.shulianhuiyun.com",
         "cloud:open.weixin.qq.com",
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/guizhou-gas-v1.0.1/guizhou-gas-1.0.1.mhplugin",
-      "sha256": "cf6b2805da41b253f27200bedcfd58fdf16d6dff28127ebd1f14b40cb4348550",
-      "size": 61973,
+      "sha256": "b38e36d8ccd53db3579de2870f15ffdac314a7539c8384bfd480052f102ee776",
+      "size": 61955,
       "tag": "guizhou-gas-v1.0.1",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     },
     {
@@ -247,7 +255,7 @@
         "curtain",
         "other"
       ],
-      "capabilities": null,
+      "capabilities": [],
       "confirmation": false,
       "auth": [
         {
@@ -299,7 +307,7 @@
           ]
         }
       ],
-      "authActions": null,
+      "authActions": [],
       "permissions": [
         "cloud:zj.haier.net",
         "cloud:ha.haier.net",
@@ -307,10 +315,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/haier-v1.0.0/haier-1.0.0.mhplugin",
-      "sha256": "7fb368d2119628e25edada74cdfd422d6278c566c1484d3b0685e3bf27739f3c",
-      "size": 60765,
+      "sha256": "83347cbf924a6c99a166c2edd25f4e217807bd776777103aab3aa5723865e671",
+      "size": 60764,
       "tag": "haier-v1.0.0",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     },
     {
@@ -337,7 +345,7 @@
         "water-heater",
         "other"
       ],
-      "capabilities": null,
+      "capabilities": [],
       "confirmation": true,
       "auth": [
         {
@@ -362,7 +370,7 @@
           "help": "局域网广播被路由器挡住时，填设备 IP 手动发现"
         }
       ],
-      "authActions": null,
+      "authActions": [],
       "permissions": [
         "lan:broadcast",
         "lan:udp:6445",
@@ -373,10 +381,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/midea-v1.0.0/midea-1.0.0.mhplugin",
-      "sha256": "f6cfcd1cdd84913dcb4a22ffe0875d6d4af49d29008a25a8f5b7a5c3f0464d02",
-      "size": 99192,
+      "sha256": "d8deeffe858c2af34bc1d4cdd4b7d3472296b6c68c2ee51c943c99c2ecebfdf2",
+      "size": 99187,
       "tag": "midea-v1.0.0",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     },
     {
@@ -398,7 +406,7 @@
         "vacuum",
         "mopping-machine"
       ],
-      "capabilities": null,
+      "capabilities": [],
       "confirmation": true,
       "auth": [
         {
@@ -417,10 +425,12 @@
           "placeholder": "6 位数字验证码"
         }
       ],
-      "authActions": {
-        "key": "send_code",
-        "label": "发送验证码"
-      },
+      "authActions": [
+        {
+          "key": "send_code",
+          "label": "发送验证码"
+        }
+      ],
       "permissions": [
         "lan:broadcast",
         "lan:udp:58866",
@@ -438,22 +448,22 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/roborock-v1.0.1/roborock-1.0.1.mhplugin",
-      "sha256": "5e6cf91aa5c4be1331ca69e3720c5141a66397765fc02cf2d901be478f7bdaf9",
-      "size": 80322,
+      "sha256": "238df36ff33e2b1a14c819d64573d253bd0bae690434028755d70fed0d80d909",
+      "size": 80317,
       "tag": "roborock-v1.0.1",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     },
     {
       "id": "state-grid",
-      "name": "国家电网（95598）",
+      "name": "国家电网",
       "visibility": "public",
-      "description": "国家电网（95598）电费查询：支持查询余额欠费、年度账单与逐日电量。",
+      "description": "国家电网电费查询：支持查询余额欠费、年度账单与逐日电量。",
       "author": "Feiyu",
       "contributors": [
         "Feiyu"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
       "license": "GPL-3.0-only",
       "minHostVersion": "1.1.8",
       "runtime": "csharp",
@@ -462,7 +472,9 @@
       "categories": [
         "other"
       ],
-      "capabilities": "service",
+      "capabilities": [
+        "service"
+      ],
       "confirmation": false,
       "auth": [
         {
@@ -489,17 +501,17 @@
           "help": "首次在新设备登录时国网会发短信验证码；填入后再次点「登录并绑定」即可（清空验证码再点可重新发送）"
         }
       ],
-      "authActions": null,
+      "authActions": [],
       "permissions": [
         "cloud:www.95598.cn",
         "cloud:csc-service.sgcc.com.cn",
         "storage"
       ],
-      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/state-grid-v1.0.1/state-grid-1.0.1.mhplugin",
-      "sha256": "69f07ede446ce16415e5ab28b54fe3ba631fd5989b70b277249ec718bd54f457",
-      "size": 2732227,
-      "tag": "state-grid-v1.0.1",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/state-grid-v1.0.2/state-grid-1.0.2.mhplugin",
+      "sha256": "3a0a053d7857d096a5a0d41641a9452647e342b083e417e6174f4aac7a1cc9c0",
+      "size": 2732155,
+      "tag": "state-grid-v1.0.2",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     },
     {
@@ -530,7 +542,7 @@
         "water-heater",
         "other"
       ],
-      "capabilities": null,
+      "capabilities": [],
       "confirmation": false,
       "auth": [
         {
@@ -592,7 +604,7 @@
           ]
         }
       ],
-      "authActions": null,
+      "authActions": [],
       "permissions": [
         "cloud:openapi.tuyacn.com",
         "cloud:openapi.tuyaus.com",
@@ -604,10 +616,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/tuya-v1.0.0/tuya-1.0.0.mhplugin",
-      "sha256": "0a7bfaf63ac2d309a39ffb23d3e3154c383603e99dec36b5f23babc55c4577af",
-      "size": 61210,
+      "sha256": "e3a865513b397c530a465a79661375e2ccfc79fee8cb7d59158a1cf76198c875",
+      "size": 61208,
       "tag": "tuya-v1.0.0",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     },
     {
@@ -628,7 +640,7 @@
       "categories": [
         "camera"
       ],
-      "capabilities": null,
+      "capabilities": [],
       "confirmation": false,
       "auth": [
         {
@@ -647,19 +659,21 @@
           "placeholder": "短信验证码"
         }
       ],
-      "authActions": {
-        "key": "send_code",
-        "label": "获取验证码"
-      },
+      "authActions": [
+        {
+          "key": "send_code",
+          "label": "获取验证码"
+        }
+      ],
       "permissions": [
         "cloud:ehome.21cn.com",
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/xiaoyi-v1.0.0/xiaoyi-1.0.0.mhplugin",
-      "sha256": "98ff4a1070f2be9f3ea099cabf7279941a22962ccf2a18db0b68f32907be421b",
+      "sha256": "a86ed2a8b576bd30a416afddc622729b9016530cd03fa7ef163e5ec4cb372a44",
       "size": 18132,
       "tag": "xiaoyi-v1.0.0",
-      "releasedAt": "2026-12-27T12:19:59Z",
+      "releasedAt": "2026-12-27T13:15:06Z",
       "source": "official"
     }
   ]

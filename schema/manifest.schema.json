@@ -117,7 +117,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^(lan:(broadcast|udp:\\d{1,5}|tcp:\\d{1,5}|mdns)|cloud:[a-z0-9.-]+|storage)$"
+        "pattern": "^(lan:(broadcast|udp:\\d{1,5}|tcp:\\d{1,5}|http(:\\d{1,5})?|mdns)|cloud:[a-z0-9.-]+|storage)$"
       }
     }
   },

@@ -44,7 +44,14 @@ JS 插件只支持单文件入口，不支持 `require` 拆成多个脚本；代
 - **一个品牌只有一个插件目录**：同一个品牌固定用一个 `plugins/<id>/`（例如美的 = `midea`）；后来者要增加设备 / 型号，直接在原目录里扩充代码，并把名字追加到 `contributors` 数组，不要新建第二个同品牌插件。插件页会把 `author` 与 `contributors` 去重合并显示为「作者 A、B」。同一品牌在客户端也只能安装一个。
 - `entry`：相对插件目录的 `.js` 脚本路径（不能是绝对路径或含 `..`）。
 - `auth`：声明式登录表单，支持 `text` / `password` / `token` / `select`；没有登录填 `[]`。`qr` 仅保留类型，扫码 / 授权类登录改成「粘贴回调链接或授权码」的 `text` / `token` 字段。
-- `permissions`：只声明实际用到的 `cloud:域名`（`host.http` 按它做白名单）或 `lan:...` / `storage`。`host.http` 只允许访问白名单域名及其子域名，其余直接报错。
+- `permissions`：只声明实际用到的能力，宿主在调用时按白名单放行：
+  - `cloud:域名`：`host.http` 访问云端域名（含其子域名），以及 `host.ws` / `host.mqtt` 连接该域名；
+  - `lan:udp:<port>`：`host.udp.send` / `host.udp.request` 单播，以及广播的目标端口；
+  - `lan:broadcast`：`host.udp.broadcast` 局域网广播（需同时写对应的 `lan:udp:<port>`）；
+  - `lan:tcp:<port>`：`host.tcp.request` / `host.tcp.open` 的 TCP 端口，以及 `host.ws` / `host.mqtt` 连接局域网地址时对应的端口；
+  - `lan:http`（任意端口）或 `lan:http:<port>`：`host.http` 访问局域网 IP / `localhost` / `*.local`；
+  - `storage`：`host.storage` 插件数据目录。
+  未声明的域名 / 端口 / 地址直接报错；UDP、TCP、局域网 HTTP 仅允许局域网与回环地址，外网地址会被宿主拒绝。
 - `confirmation`：零配置局域网广播发现的品牌填 `true`；纯云端账号品牌填 `false`。
 
 ---
@@ -198,6 +205,134 @@ panel(deviceId) {
 
 登录成功后用 `host.setCredential('token', token)` 保存令牌；之后用 `host.getCredential('token')` 读取。令牌过期时在 `read` / `write` / `discover` 里自动续期并重试一次。
 
+### 生活服务插件（`service`）
+
+水电燃气、话费、快递等生活服务插件在 `manifest.json` 里声明 `"capabilities": ["service"]`，`index.js` 不导出 `discover`，只导出 `service` 对象（只导出 `service` 的插件不会被注册成空的品牌设备插件）：
+
+```js
+module.exports = {
+  didPrefix: 'guizhou-gas:',
+  service: {
+    descriptor() { /* 返回服务描述 */ },
+    authAction(action, fields) { /* 可选：获取授权链接 / 发验证码等辅助动作 */ },
+    authorize(fields) { /* 登录并返回绑定的户号与凭据 */ },
+    fetch(request) { /* 查询一次快照 */ },
+    fetchBillYear(request, year) { /* 可选：按年补拉账单与缴费记录 */ },
+    logout() { /* 可选：清理凭据 */ }
+  }
+};
+```
+
+**硬性要求**：`service` 里的方法同样必须同步返回普通对象，不能返回 `Promise`。错误用消息前缀约定宿主行为：
+
+- `throw new Error('AUTH:登录已过期，请重新授权')` → 宿主当作登录失效，引导重新授权；
+- `throw new Error('TRANSIENT:接口超时')` → 宿主当作临时故障，退避重试；
+- 其它错误也按临时故障处理。`host.*` 抛出的错误可以在 `try/catch` 里接住并转成上述可读消息。
+
+#### descriptor()
+
+返回服务显示信息与展示区块（字段均为小驼峰）：
+
+```js
+{
+  displayName: '贵州燃气',
+  description: '复制授权链接到微信里完成授权，把跳转后的链接粘回来即可查询绑定户号与账单。',
+  kinds: ['gas'],                    // 服务类型：electricity / water / gas / broadband / mobile / express
+  regions: ['52', '贵州'],           // 可选，适用地区
+  capabilities: ['balance', 'arrears', 'bills', 'paymentHistory', 'meterReading'],
+  accountLabel: '燃气户号',
+  accountPlaceholder: '登录后自动同步绑定户号，也可手动填写燃气户号',
+  version: '1.1.0',
+  blocks: [
+    { type: 'metrics', items: [
+      { field: 'currentBill' },
+      { label: '账户余额', field: 'balance', format: 'money' },
+      { label: '当前欠费', field: 'arrears', format: 'money' },
+      { label: '今年用气', field: 'yearUsage', format: 'number', unit: 'm³' }
+    ] },
+    { type: 'notice' },
+    { type: 'tabs', tabs: [
+      { type: 'bills', title: '年度账单', field: 'bills' }
+    ] },
+    { type: 'tariff', title: '气价与阶梯计费', field: 'tariff' }
+  ]
+}
+```
+
+区块 `type`：`metrics`（指标卡）/ `notice`（提示备注）/ `entries`（通用条目）/ `tabs`（页签，内含 `bills` / `payments` / `readings` 等子区块）/ `calendar` / `bills` / `tariff`。`field` 常用值：`balance`、`arrears`、`currentBill`、`yearUsage`、`lastPayment`、`lastPaymentDate`、`lastPaymentAmount`、`dueDate`、`note`、`dailyUsages`、`bills`、`payments`、`readings`、`entries`、`tariff`；指标项 `format`：`money` / `number` / `text` / `date`。
+
+#### authAction(action, fields)
+
+对应 `manifest.authActions`，返回 `{ ok, deviceCount, detail, link }`。`link` 会交给界面显示，供用户复制或点击（例如微信授权链接）；`deviceCount` 填 `0` 即可。
+
+#### authorize(fields)
+
+`fields` 键与 `manifest.auth[].key` 一致，返回：
+
+```js
+{
+  ok: true,
+  detail: '已找到 1 个燃气户号',
+  accounts: [
+    { accountNo: '12345678', name: '燃气户号', region: '贵州', kind: 'gas', loginAccount: 'openid' }
+  ],
+  credentials: { token: '...', openid: '...', tenantId: '...', tenantCode: '...' }
+}
+```
+
+`accounts` 用于登录后自动添加户号，没有可返回空数组；`credentials` 会被宿主加密保存，并在之后的每次 `fetch` / `fetchBillYear` 请求里通过 `request.credentials` 带回。也可同时用 `host.setCredential` 保存额外会话（如某些需要静默续期的令牌）。
+
+#### fetch(request) / fetchBillYear(request, year)
+
+`request` 字段：
+
+```js
+{
+  accountId: '账号 id',
+  accountNo: '户号',
+  displayName: '户号名称',
+  region: '地区',
+  loginAccount: '登录账号',
+  credentials: { token: '...', openid: '...' },  // 宿主保存的会话凭据
+  includeBills: true,
+  includeReadings: true
+}
+```
+
+`fetch` 返回一次快照（缺的字段可以省略或填 `null`）：
+
+```js
+{
+  balance: 12.5,
+  arrears: 3,
+  currentBillAmount: 10.25,
+  currentBillPeriod: '2026-12',
+  dueDate: '2026-12-31',                   // yyyy-MM-dd 或 null
+  lastPaymentDate: '2026-12-10',
+  lastPaymentAmount: 10.25,
+  yearUsage: 123.4,
+  note: '阶梯气价 2.5 / 3.0 元/m³',
+  bills: [
+    { id: '123:2026-12', period: '2026-12', amount: 10.25, isPaid: false, note: '用气 2 m³' }
+  ],
+  payments: [
+    { id: '123:pay:1', paidOn: '2026-12-10', amount: 10.25, period: '2026-12', method: '微信缴费' }
+  ],
+  readings: [
+    { meterId: '123:month', at: '2026-12-01T00:00:00+08:00', value: 2, unit: 'm³', kind: 'gas', aggregation: 'total' }
+  ],
+  tariff: { tier: 1, unitPrice: 2.5, averagePrice: 2.5 }
+}
+```
+
+- `bills[].dueDate` / `paidOn` 用 `yyyy-MM-dd`；`payments[].paidOn` 必填。
+- `readings[].aggregation`：`total`（周期量）/ `totalIncreasing`（累计表读数）/ `measurement`；`kind`：`gas` / `water` / `power` / `money`。
+- `tariff.tiers` 可选，每项 `{ name, fromValue, toValue, unitPrice }`；`tierRemaining` 可空。
+- `fetchBillYear(request, year)` 在账单翻年时按年补拉，返回 `{ bills, payments }` 即可（没有可补的数据返回 `null`）；不导出 `fetchBillYear` 表示不支持按年补拉。
+- `logout()` 里调用 `host.setCredential('session', '')` 删掉插件保存的会话凭据；宿主也会清掉它保存的 `credentials`。
+
+完整示例见 [`plugins/guizhou-gas/index.js`](../plugins/guizhou-gas/index.js)。
+
 ---
 
 ## 3. host 对象（唯一可用的宿主能力）
@@ -215,14 +350,162 @@ panel(deviceId) {
 | `host.http.get(url, options?)` | GET 请求，返回 `{ status, body, json }` |
 | `host.http.post(url, body?, options?)` | POST 请求，`body` 可以是对象（自动 JSON）或字符串 |
 | `host.http(method, url, options?)` | 通用请求；`options = { headers, body, timeoutMs, raw }` |
+| `host.udp.send(ip, port, data, options?)` | 单播发一次 UDP，返回 `{ bytes }` |
+| `host.udp.request(ip, port, data, options?)` | 单播发一次并等第一个回包；超时 / 无回包返回 `null` |
+| `host.udp.broadcast(ports, data, options?)` | 局域网广播并收集回包，返回回包数组 |
+| `host.tcp.request(ip, port, data, options?)` | 一次 TCP 连接：发数据，读到空闲 / 超时后断开，返回读取结果 |
+| `host.tcp.open(ip, port, options?)` | 打开 TCP 会话，返回 `{ write, read, close }` |
+| `host.ws.open(url, options?)` | 打开 WebSocket 会话（`ws://` / `wss://`），返回 `{ send, recv, close }` |
+| `host.mqtt.connect(options)` | 连接 MQTT broker（3.1.1 / 5.0，支持 TLS），返回 `{ subscribe, publish, recv, close }` |
+| `host.sm3(text, options?)` | SM3 摘要，返回小写十六进制 |
+| `host.sm4Encrypt(data, key, options?)` | SM4 加密（CBC / ECB，PKCS7 / 无填充） |
+| `host.sm4Decrypt(data, key, options?)` | SM4 解密 |
+| `host.sm2Encrypt(data, publicKeyHex, options?)` | SM2 公钥加密（默认 C1C3C2，输出带 `04` 前缀 hex） |
+| `host.sm2Decrypt(data, privateKeyHex, options?)` | SM2 私钥解密 |
+| `host.decompress(data, options?)` | 解压 gzip / zlib / deflate 数据，返回指定编码的字符串 |
 
 说明：
 
 - `key` 只能包含字母、数字、`_ - .`，长度 1~64；`storage` 存在插件自己的数据目录里。
-- `host.http` 域名必须在 `manifest.permissions` 里用 `cloud:域名` 声明，支持其子域名；只允许 `http` / `https`。
+- `host.http` 域名必须在 `manifest.permissions` 里用 `cloud:域名` 声明，支持其子域名；局域网地址需声明 `lan:http` 或 `lan:http:<端口>`。只允许 `http` / `https`。
 - 响应体上限 1MB，超时默认 15 秒（`timeoutMs` 范围 1000~30000）。
 - `res.json` 是尝试把 `body` 解析成 JSON 的结果，不是 JSON 时为 `null`；`options.raw: true` 时不解析。
 - 非 2xx 不会自动抛错，用 `res.status` 自己判断并抛 `Error`。
+
+### 局域网 UDP / TCP（`host.udp` / `host.tcp`）
+
+宿主提供局域网收发原语，插件只需要拼协议；目标地址必须是局域网 IP（10/8、172.16/12、192.168/16、169.254/16）或回环地址，UDP / TCP 还需在 manifest 里声明对应端口。
+
+**编码**：`data` 默认按 `utf8` 收发，可选 `encoding: 'hex' | 'base64' | 'latin1'`（`latin1` 即二进制字符串：每个字符按低 8 位转成一个字节，适合拼二进制包）。回包对象总带 `data`、`base64`、`hex` 三种形式，按需取用。
+
+```js
+// 格力局域网发现（UTF-8 JSON）
+const replies = host.udp.broadcast(7000, '{"t":"scan"}', { timeoutMs: 1000 });
+// replies: [{ ip, port, data, base64, hex }, ...]
+
+// 美的局域网发现（二进制探测包，发到 6445 和 20086 两个端口）
+const hits = host.udp.broadcast([6445, 20086], '5a5a011148009200...', {
+  encoding: 'hex',
+  timeoutMs: 1200,
+  hosts: ['192.168.1.50']   // 路由器挡广播时的手动 IP（可选）
+});
+
+// 单播问一台设备
+const reply = host.udp.request('192.168.1.20', 7000, '{"t":"scan"}', { timeoutMs: 1500 });
+```
+
+`host.udp.broadcast(ports, data, options?)`
+
+- `ports`：端口或端口数组；每个端口都要在 manifest 声明 `lan:udp:<port>`，并且要声明 `lan:broadcast`。
+- `options`：`encoding`、`timeoutMs`（默认 1500）、`hosts`（额外单播的局域网 IP 数组）、`repeats`（重复发包轮数，默认 2）、`maxReplies`（最多收集回包数，默认 128）。
+- 宿主会同时发 `255.255.255.255` 和各已启用网卡的子网广播（避免 TUN 虚拟网卡把广播截走），窗口内收到的回包全部返回。
+
+**TCP 会话**
+
+```js
+// 一次性请求-响应（连上→发→读到空闲 200ms 或超时→断开）
+const res = host.tcp.request('192.168.1.20', 6444, frameHex, {
+  encoding: 'hex', timeoutMs: 5000, idleMs: 200, maxBytes: 65536
+});
+// res: { data, base64, hex, bytes, eof }
+
+// 长连接会话（协议需要先握手 / 多轮请求响应 / 按长度分帧时用）
+const conn = host.tcp.open('192.168.1.20', 6444, { timeoutMs: 5000, encoding: 'hex' });
+try {
+  conn.write(frameHex, { encoding: 'hex' });          // 返回 { bytes }
+  const head = conn.read({ bytes: 6, timeoutMs: 5000 }); // 精确读满 6 字节；超时 / 断连抛错
+  const body = conn.read({ bytes: Number(head.hex.slice(-4)), timeoutMs: 5000 });
+  // 帧长不固定时：conn.read({ timeoutMs: 3000, idleMs: 150, maxBytes: 8192 })
+} finally {
+  conn.close();   // 用完必须关；120 秒无操作的会话宿主也会自动回收
+}
+```
+
+- `conn.read(options?)`：传 `bytes: N` 精确读满 N 字节；不传则读到空闲 `idleMs`（默认 200）、达到 `maxBytes` 或 `timeoutMs` 后返回；返回 `{ data, base64, hex, bytes, eof }`，对端关闭时 `eof: true`。
+- 连接失败、写失败、精确读取超时 / 断连都会抛 `Error('...')`，插件里用 `try/catch` 转成可读错误。
+- 同一插件的 JS 方法由宿主串行调用，不需要在脚本里自己加锁；TCP 会话尽量在一个方法里开完用完并 `close()`。
+
+### WebSocket / MQTT 长连接（`host.ws` / `host.mqtt`）
+
+云端地址用 `cloud:域名` 授权（含 `wss://` 与 TLS MQTT）；局域网 / 回环地址用 `lan:tcp:<端口>` 授权。会话可存在模块级变量里跨调用复用，用完记得 `close()`；600 秒无操作的会话宿主会自动回收。
+
+**WebSocket**
+
+```js
+const ws = host.ws.open('wss://gw.example.com/userag?token=xxx', {
+  timeoutMs: 10000,               // 连接超时，默认 10000
+  headers: { 'X-Client': 'mihomehub' },  // 可选
+  encoding: 'utf8'                // recv 默认按该编码返回 data
+});
+try {
+  ws.send('{"cmd":"HeartBeat"}');                  // 文本帧；options 可传 encoding，binary: true 发二进制帧
+  const msg = ws.recv({ timeoutMs: 5000, maxBytes: 1048576 });
+  // msg: { data, base64, hex, bytes, binary, timeout, closed }
+  if (!msg.timeout && !msg.closed) { /* 处理 msg.data / msg.hex */ }
+} finally {
+  ws.close();
+}
+```
+
+- `ws.recv` 超时返回 `{ timeout: true, closed: false, ... }` 不抛错；连接断开返回 `{ closed: true, ... }`；单条消息上限 4MB。
+- `ws.send(data, { encoding?, binary? })` 支持 `utf8` / `hex` / `base64` / `latin1`。
+
+**MQTT**
+
+```js
+const mqtt = host.mqtt.connect({
+  host: 'mqtt.example.com', port: 8883, tls: true,
+  insecure: false,                 // true 跳过证书校验（部分品牌 broker 用自签证书）
+  protocol: 4,                     // 4 = MQTT 3.1.1，5 = MQTT 5.0，默认 4
+  clientId: 'app_0123456789abcdef',
+  username: 'uid', password: 'token',
+  keepAliveSec: 60, timeoutMs: 10000
+});
+try {
+  mqtt.subscribe('devices/status', { qos: 1, timeoutMs: 5000 });   // 也可传主题数组
+  mqtt.publish('devices/cmd', '{"power":1}', { qos: 1, encoding: 'utf8', timeoutMs: 5000 });
+  const msg = mqtt.recv({ timeoutMs: 5000 });
+  // msg: { topic, data, base64, hex, bytes, timeout, closed }
+} finally {
+  mqtt.close();
+}
+```
+
+- 订阅 / 发布支持 QoS 0 / 1；二进制载荷用 `encoding: 'hex' | 'base64'` 发，收到的消息总带 `data` / `base64` / `hex`。
+- 握手失败（CONNACK 非 0）或订阅被拒（SUBACK 0x80）会抛错；`recv` 超时返回 `timeout: true`，断开返回 `closed: true`。
+- 宿主后台自动按 `keepAliveSec / 2` 发 PINGREQ 心跳。
+
+### 国密（`host.sm3` / `host.sm4Encrypt` / `host.sm4Decrypt` / `host.sm2Encrypt` / `host.sm2Decrypt`）
+
+```js
+host.sm3('abc');                       // 小写 hex；options.encoding 可选 utf8 / hex / base64 / latin1
+const enc = host.sm4Encrypt('{"a":1}', '0123456789abcdef', {
+  mode: 'cbc', iv: 'fedcba9876543210', // 密钥 / iv 都必须 16 字节
+  encoding: 'utf8', outputEncoding: 'base64'
+});
+host.sm4Decrypt(enc, '0123456789abcdef', { mode: 'cbc', iv: 'fedcba9876543210', encoding: 'base64', outputEncoding: 'utf8' });
+// payload 常用编码：encoding / outputEncoding / keyEncoding / ivEncoding，默认 utf8；mode 默认 cbc（ecb 不用 iv），padding 可选 'pkcs7'（默认）或 'none'
+const wrapped = host.sm2Encrypt('hello', publicKeyHex, { mode: 'C1C3C2', outputEncoding: 'hex' });
+host.sm2Decrypt(wrapped, privateKeyHex, { encoding: 'hex', outputEncoding: 'utf8' });
+```
+
+- SM4 `key`（以及 CBC 的 `iv`）必须 16 字节；`keyEncoding` / `ivEncoding` 可传 `hex` / `base64` / `utf8`。
+- SM2 公钥支持 130 位 `04||X||Y` 或 128 位 `X||Y`（自动补 `04`）；私钥为 64 位 hex；`mode` 支持 `C1C3C2`（默认）/ `C1C2C3`；加密输出默认带 `04` 前缀的小写 hex，解密输入不带 `04` 会自动补上。
+
+### 解压（`host.decompress`）
+
+用于处理服务端压缩载荷（例如海尔网关推送的 `DigitalModel` 里 `args` 是 base64 包着的 zlib / gzip JSON）：
+
+```js
+const argsJson = host.decompress(argsRaw, { encoding: 'base64', outputEncoding: 'utf8' });
+const args = JSON.parse(argsJson);
+```
+
+- `options.format`：`auto`（默认，按文件头自动识别 gzip / zlib，其余按 raw deflate）、`gzip`、`zlib`、`deflate`。
+- `options.encoding`：输入数据的编码，默认 `base64`，可选 `hex` / `utf8` / `latin1`。
+- `options.outputEncoding`：输出编码，默认 `utf8`，可选 `hex` / `base64` / `latin1`。
+- `options.maxBytes`：解压结果上限，默认 8MB（最大 32MB）；超过上限抛错。
+- 数据损坏或格式不匹配会抛 `Error('解压失败…')`，可用 `try/catch` 接住。宿主所有 `host.*` 抛出的错误都可以在 JS 里用 `try/catch` 捕获。
 
 工具函数：
 
@@ -280,7 +563,7 @@ pwsh tools/package.ps1    # 打出 artifacts/packages/<id>-<version>.mhplugin（
 
 - `require(...)`、`import(...)`、`eval(...)`、`new Function`
 - `process.*`、`child_process`、`Deno.*`、`Bun.*`
-- `fetch(...)`、`XMLHttpRequest`（网络只能走 `host.http`）
+- `fetch(...)`、`XMLHttpRequest`（网络只能走 `host.http` / `host.udp` / `host.tcp` / `host.ws` / `host.mqtt`）
 - 插件包里不能夹带可执行文件或真实账号 / 令牌 / 设备编号
 
 同时切勿把凭据写进 `index.js`、`README.md`、`docs/protocols/` 或日志；只存 `host.setCredential`。

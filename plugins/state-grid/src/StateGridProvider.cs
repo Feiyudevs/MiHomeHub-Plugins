@@ -1206,7 +1206,7 @@ public sealed class StateGridUtilityProvider : IUtilityProvider, IUtilityBillHis
 
     public ProviderDescriptor Descriptor { get; } = new(
         ProviderId,
-        "国家电网（95598）",
+        "国家电网",
         ProtocolFamily,
         new[] { UtilityKind.Electricity },
         new[]

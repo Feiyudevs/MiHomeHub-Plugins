@@ -473,7 +473,7 @@ public sealed class CsgUtilityProvider : IUtilityProvider, IUtilitySmsLogin, IUt
 
     public ProviderDescriptor Descriptor { get; } = new(
         ProviderId,
-        "南方电网（南网在线）",
+        "南方电网",
         ProtocolFamily,
         new[] { UtilityKind.Electricity },
         new[] { "44", "45", "46", "52", "53", "广东", "广西", "海南", "贵州", "云南" },

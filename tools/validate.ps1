@@ -79,7 +79,7 @@ function Get-BrandIdKey([string]$Id) {
 
 $SemVer = '^\d+\.\d+\.\d+$'
 $IdPattern = '^[a-z][a-z0-9-]{1,23}$'
-$PermissionPattern = '^(lan:(broadcast|udp:\d{1,5}|tcp:\d{1,5}|mdns)|cloud:[a-z0-9.-]+|storage)$'
+$PermissionPattern = '^(lan:(broadcast|udp:\d{1,5}|tcp:\d{1,5}|http(:\d{1,5})?|mdns)|cloud:[a-z0-9.-]+|storage)$'
 $Categories = @(
     'ac', 'washer', 'dryer', 'oven', 'vacuum', 'mopping-machine', 'refrigerator',
     'lamp', 'water-heater', 'dishwasher', 'air-purifier', 'humidifier', 'dehumidifier',

@@ -11,6 +11,7 @@ var OLD_VERSION = '1.0';
 var OLD_CLIENT_TYPE = '2000';
 
 var _devices = {};
+var _statusAt = 0;
 
 // ---------- 字节 / 编码 ----------
 
@@ -337,6 +338,30 @@ function collect(list, legacy, seen, out) {
   }
 }
 
+/// 设备列表接口不带在线状态，单独查一次批量状态（status: 1 在线 / 0 离线）。
+function refreshOnline(token, devices) {
+  if (!token || !devices || devices.length === 0) return false;
+  try {
+    var codes = [];
+    for (var i = 0; i < devices.length; i++) codes.push(devices[i].code);
+    var root = postLegacy('/app2/ehome/device/batchGetDeviceStatus', token, JSON.stringify({ uid: codes.join(',') }));
+    var list = root && root.data;
+    if (!Array.isArray(list)) return false;
+    var map = {};
+    for (var j = 0; j < list.length; j++) {
+      if (list[j] && list[j].uid !== undefined) map[String(list[j].uid)] = String(list[j].status);
+    }
+    for (var k = 0; k < devices.length; k++) {
+      var s = map[devices[k].code];
+      if (s === '1') devices[k].online = true;
+      else if (s === '0') devices[k].online = false;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 // ---------- 插件导出 ----------
 
 module.exports = {
@@ -409,7 +434,10 @@ module.exports = {
       }
     }
 
+    if (devices.length > 0) refreshOnline(token, devices);
+
     _devices = {};
+    _statusAt = Date.now();
     var result = [];
     for (var i = 0; i < devices.length; i++) {
       var d = devices[i];
@@ -429,6 +457,14 @@ module.exports = {
   },
 
   read: function (deviceId) {
+    var token = host.getCredential('token');
+    if (token && Date.now() - _statusAt > 15000) {
+      var list = [];
+      for (var k in _devices) {
+        if (Object.prototype.hasOwnProperty.call(_devices, k)) list.push(_devices[k]);
+      }
+      if (refreshOnline(token, list)) _statusAt = Date.now();
+    }
     var d = _devices[deviceId];
     if (!d) return { online: true };
     return {

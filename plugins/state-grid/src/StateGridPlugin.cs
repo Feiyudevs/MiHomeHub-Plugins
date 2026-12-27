@@ -36,8 +36,8 @@ public sealed class StateGridServiceProvider : IPluginServiceProvider, IPluginSe
 
     public PluginServiceDescriptor Descriptor { get; } = new()
     {
-        DisplayName = "国家电网（95598）",
-        Description = "用网上国网账号密码登录（优先走 App 通道，首次新设备可能需要短信验证），自动同步该账号下绑定的缴费户号，查询余额欠费、逐日用电与年度账单。",
+        DisplayName = "国家电网",
+        Description = "国家电网电费查询：支持查询余额欠费、年度账单与逐日电量。",
         Kinds = new List<string> { PluginServiceKinds.Electricity },
         Regions = new List<string>
         {
@@ -56,7 +56,7 @@ public sealed class StateGridServiceProvider : IPluginServiceProvider, IPluginSe
         },
         AccountLabel = "缴费户号",
         AccountPlaceholder = "登录后自动同步绑定户号，也可手动填写缴费户号",
-        Version = "1.0.1",
+        Version = "1.0.2",
         Blocks = new List<PluginServiceBlock>
         {
             new()

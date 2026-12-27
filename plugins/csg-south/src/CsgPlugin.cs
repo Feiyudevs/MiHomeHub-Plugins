@@ -33,8 +33,8 @@ public sealed class CsgServiceProvider : IPluginServiceProvider, IPluginServiceA
 
     public PluginServiceDescriptor Descriptor { get; } = new()
     {
-        DisplayName = "南方电网（南网在线）",
-        Description = "用手机号 + 短信验证码登录南网在线，自动同步该手机号下绑定的缴费户号，查询余额欠费、逐日电量、年度账单与缴费记录。",
+        DisplayName = "南方电网",
+        Description = "南方电网电费查询：支持查询余额欠费、逐日电量、年度账单与缴费记录。",
         Kinds = new List<string> { PluginServiceKinds.Electricity },
         Regions = new List<string> { "44", "45", "46", "52", "53", "广东", "广西", "海南", "贵州", "云南" },
         Capabilities = new List<string>
@@ -48,7 +48,7 @@ public sealed class CsgServiceProvider : IPluginServiceProvider, IPluginServiceA
         },
         AccountLabel = "缴费户号",
         AccountPlaceholder = "登录后自动同步绑定户号，也可手动填写缴费户号",
-        Version = "1.0.1",
+        Version = "1.0.2",
         Blocks = new List<PluginServiceBlock>
         {
             new()

@@ -22,8 +22,8 @@
 【第 0 步：先读仓库】
 开始前先确认你当前工作区里是完整的 MiHomeHub-Plugins 仓库（包含 plugins/、tools/、templates/、docs/、schema/）；如果缺目录，先停下来告诉我把整个项目文件夹添加进工作区。
 先阅读并遵循：README.md、CONTRIBUTING.md、docs/ai-plugin-guide.md、docs/plugin-dev-js.md、docs/review-checklist.md、schema/manifest.schema.json、templates/brand-plugin-js/、plugins/_example-js/。
-插件统一用 JavaScript 写单文件 index.js，通过 module.exports 导出 didPrefix / discover / read / write / authorize；不要用 C#（除非我明确要求）。
-只能用宿主提供的 host 对象（host.http / host.getCredential / host.setCredential / host.storage / host.log / host.md5 等），不能用 require / process / fetch / eval，也不能新增任何第三方依赖。宿主不提供 npm 包，签名 / 加密用纯 JS 或 host.md5/sha1/sha256/base64 自己实现。
+插件统一用 JavaScript 写单文件 index.js：品牌设备插件通过 module.exports 导出 didPrefix / discover / read / write / authorize；生活服务插件声明 `"capabilities": ["service"]`，改为导出 service 对象（descriptor / authAction / authorize / fetch / fetchBillYear / logout，详见 docs/plugin-dev-js.md「生活服务插件（service）」）；不要用 C#（除非我明确要求）。
+只能用宿主提供的 host 对象（host.http / host.udp / host.tcp / host.ws / host.mqtt / host.sm3 / host.sm4Encrypt / host.sm4Decrypt / host.sm2Encrypt / host.sm2Decrypt / host.decompress / host.getCredential / host.setCredential / host.storage / host.log / host.md5 等），不能用 require / process / fetch / eval，也不能新增任何第三方依赖。宿主不提供 npm 包，签名 / 加密用纯 JS 或 host.md5/sha1/sha256/hmacSha256/base64/aes256CbcEncrypt/国密（sm3/sm4/sm2）完成；TCP / WebSocket / MQTT 长连接直接查 docs/plugin-dev-js.md 的对应小节。
 
 【第 1 步：先定方案，再带你采集接口资料】
 1. 根据我给的品牌、App/小程序、设备品类，判断接入通道（局域网直连 / 云端账号 / 混合）和要支持的品类。
@@ -38,7 +38,7 @@
    - 优先采用官方 App 或微信小程序里的「账号密码 / 短信验证码 / 微信授权」流程，由你在调试记录里确认登录后换取的是哪种会话令牌、怎么带在请求头或 cookie 里；
    - 小程序授权类登录，让用户在小程序完成授权后复制回调链接或一次性授权码，插件用 manifest.auth 的 text/token 字段接收，现场换取令牌后 host.setCredential 保存；一次性授权码很快过期，绝不要写死在代码里；
    - 需要短信验证码的登录，让用户在表单里现场填写手机号和验证码，插件只做一次换取并保存长期凭据；
-   - 注意当前插件只覆盖「设备类」接入（读数 / 控制）。如果只有账单、用量查询而没有可控制的设备，先停下告诉我，我们改成提 Issue 申请扩展能力，不要硬套。
+   - 水电燃气 / 公用事业 / 话费 / 快递类生活服务插件现在可以直接用 JS 写：manifest 声明 `"capabilities": ["service"]`，不导出 discover，只导出 service 对象（descriptor / authAction / authorize / fetch / fetchBillYear / logout），参考 plugins/guizhou-gas/index.js 与 docs/plugin-dev-js.md「生活服务插件（service）」。错误用 `AUTH:` / `TRANSIENT:` 前缀区分登录失效与临时故障；`authAction` 返回的 `link` 会直接显示给用户复制。
    - 密钥 / 签名如果来自 App 内置常量，按调试记录里实际请求复刻，并在 README 注明「资料来自设备通信分析，仅个人自用」。
 7. 无法确定的地方明确说「缺失，需要再采集」，不要猜、不要编造接口或字段。
 
@@ -48,7 +48,7 @@
    - `contributors` 数组列出所有贡献者（新建时填作者自己；给已有品牌扩充时保留原有名单并追加新贡献者）；同一品牌只能有一个插件目录 / 一个 didPrefix，不要建「美的2」这类同品牌插件。
    - 需要登录：manifest.auth 用 text / password / token / select 描述表单字段，并在 index.js 里实现 authorize(fields)。
    - 扫码 / 微信授权类登录：改成让用户粘贴回调链接或授权码的 text / token 字段，由插件现场换取令牌；不要做扫码 UI。
-   - permissions 只声明实际用到的 cloud:域名 或 lan:端口；index.js 里 host.http 的每个域名都必须能对上，声明外的域名会被宿主拒绝。
+   - permissions 只声明实际用到的：`cloud:域名`（云端 HTTP / WebSocket / MQTT 主机）、`lan:udp:<端口>`（UDP 单播 / 广播目标端口）、`lan:broadcast`（局域网广播发现）、`lan:tcp:<端口>`（TCP / 局域网 WebSocket / 局域网 MQTT 端口）、`lan:http` 或 `lan:http:<端口>`（局域网 HTTP）、`storage`。index.js 里 host.http 的每个域名、host.udp / host.tcp / host.ws / host.mqtt 的每个域名和端口都必须能对上，声明外或被访问的外网地址会被宿主拒绝。
    - 局域网零配置广播发现的品牌 confirmation=true；纯云端账号品牌 confirmation=false。
 3. 实现 index.js（所有方法必须同步返回普通对象，不能用 async/Promise）：
    - didPrefix 与 manifest.didPrefix 完全一致；discover 返回设备数组，id 用稳定的云端设备 id 或 MAC（不含前缀）。
