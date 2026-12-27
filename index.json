@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T10:30:36Z",
+  "generatedAt": "2026-12-26T14:48:51Z",
   "revoked": [],
   "plugins": [
     {
@@ -114,10 +114,99 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/gree-v1.0.0/gree-1.0.0.mhplugin",
-      "sha256": "5e9ed4f985acf7a14da5be6db8253900821b8e5fbe062b4a5d6821c11942fe69",
-      "size": 70200,
+      "sha256": "668a3f32d57382972dad0c4d97cb75a123abfdf753700a00ec82ba3e66862170",
+      "size": 70196,
       "tag": "gree-v1.0.0",
-      "releasedAt": "2026-12-26T10:30:36Z",
+      "releasedAt": "2026-12-26T14:48:51Z",
+      "source": "official"
+    },
+    {
+      "id": "haier",
+      "name": "海尔",
+      "description": "海尔智家设备接入：手机号 + 密码（或刷新令牌）登录官方云，云端同步设备，控制走 WebSocket 网关。",
+      "author": "MiHomeHub",
+      "contributors": [
+        "MiHomeHub"
+      ],
+      "version": "1.0.0",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "csharp",
+      "sdkVersion": "1.0.0",
+      "didPrefix": "haier:",
+      "categories": [
+        "ac",
+        "washer",
+        "dryer",
+        "oven",
+        "refrigerator",
+        "water-heater",
+        "dishwasher",
+        "curtain",
+        "other"
+      ],
+      "confirmation": false,
+      "auth": [
+        {
+          "key": "phone",
+          "type": "text",
+          "label": "海尔手机号",
+          "required": true,
+          "placeholder": "海尔智家 App 的手机号"
+        },
+        {
+          "key": "password",
+          "type": "password",
+          "label": "海尔密码",
+          "required": true,
+          "placeholder": "海尔智家 App 的登录密码"
+        },
+        {
+          "key": "client_id",
+          "type": "text",
+          "label": "Client ID（令牌登录）",
+          "required": false,
+          "placeholder": "可选：抓包里的 clientId"
+        },
+        {
+          "key": "refresh_token",
+          "type": "password",
+          "label": "Refresh Token（令牌登录）",
+          "required": false,
+          "placeholder": "可选：刷新令牌 refreshToken"
+        },
+        {
+          "key": "app_source",
+          "type": "select",
+          "label": "令牌来源",
+          "required": false,
+          "options": [
+            {
+              "value": "wxapp",
+              "label": "微信小程序（wxapp）"
+            },
+            {
+              "value": "app",
+              "label": "海尔 App（app）"
+            },
+            {
+              "value": "oauth",
+              "label": "网页授权（oauth）"
+            }
+          ]
+        }
+      ],
+      "permissions": [
+        "cloud:zj.haier.net",
+        "cloud:ha.haier.net",
+        "cloud:uws.haier.net",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/haier-v1.0.0/haier-1.0.0.mhplugin",
+      "sha256": "3d5482ee591a56d9fb5f0f0526151b20f6ff3196d14e39e4cc4c7fbfc73552be",
+      "size": 60743,
+      "tag": "haier-v1.0.0",
+      "releasedAt": "2026-12-26T14:48:51Z",
       "source": "official"
     },
     {
@@ -177,10 +266,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/midea-v1.0.0/midea-1.0.0.mhplugin",
-      "sha256": "9134c91ba1c8bc3ada34977791bb3d30bfcfe30d03caebf0e021d3db99f56e4a",
-      "size": 99187,
+      "sha256": "d1384d29135ace976c3e6b809f735a0f62c89cbd219a50f6719c12205f1d1726",
+      "size": 99184,
       "tag": "midea-v1.0.0",
-      "releasedAt": "2026-12-26T10:30:36Z",
+      "releasedAt": "2026-12-26T14:48:51Z",
       "source": "official"
     },
     {
@@ -236,10 +325,115 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/roborock-v1.0.0/roborock-1.0.0.mhplugin",
-      "sha256": "abc997fb0dd7c77a176eb1773e5d2de535b1c07ac4a1feee28b857659425bec0",
-      "size": 72791,
+      "sha256": "6b56f835d5567da79888675d513e306f64591298206d76b7da875eea889f6604",
+      "size": 72789,
       "tag": "roborock-v1.0.0",
-      "releasedAt": "2026-12-26T10:30:36Z",
+      "releasedAt": "2026-12-26T14:48:51Z",
+      "source": "official"
+    },
+    {
+      "id": "tuya",
+      "name": "涂鸦",
+      "description": "涂鸦 / 智能生活设备接入：云端拿设备清单与功能点表，控制走涂鸦 OpenAPI，支持灯、开关、插座、空调、净化器与喂食器。",
+      "author": "MiHomeHub",
+      "contributors": [
+        "MiHomeHub"
+      ],
+      "version": "1.0.0",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "csharp",
+      "sdkVersion": "1.0.0",
+      "didPrefix": "tuya:",
+      "categories": [
+        "ac",
+        "lamp",
+        "switch",
+        "air-purifier",
+        "humidifier",
+        "dehumidifier",
+        "feeder",
+        "sensor",
+        "curtain",
+        "water-heater",
+        "other"
+      ],
+      "confirmation": false,
+      "auth": [
+        {
+          "key": "client_id",
+          "type": "text",
+          "label": "Access ID / Client ID",
+          "required": true,
+          "placeholder": "涂鸦 IoT 云项目的 Client ID"
+        },
+        {
+          "key": "secret",
+          "type": "password",
+          "label": "Access Secret",
+          "required": true,
+          "placeholder": "涂鸦 IoT 云项目的 Access Secret"
+        },
+        {
+          "key": "app_uid",
+          "type": "text",
+          "label": "App 账号 UID",
+          "required": false,
+          "placeholder": "ay 开头的用户 ID（控制台关联 App 账号）",
+          "help": "先在 iot.tuya.com 建云项目并扫码关联「智能生活」App 账号，设备才会出现在项目下"
+        },
+        {
+          "key": "region",
+          "type": "select",
+          "label": "数据中心区域",
+          "required": true,
+          "options": [
+            {
+              "value": "cn",
+              "label": "中国区"
+            },
+            {
+              "value": "us",
+              "label": "美西"
+            },
+            {
+              "value": "ue",
+              "label": "美东"
+            },
+            {
+              "value": "eu",
+              "label": "欧洲中部"
+            },
+            {
+              "value": "we",
+              "label": "欧洲西部"
+            },
+            {
+              "value": "in",
+              "label": "印度"
+            },
+            {
+              "value": "sg",
+              "label": "新加坡"
+            }
+          ]
+        }
+      ],
+      "permissions": [
+        "cloud:openapi.tuyacn.com",
+        "cloud:openapi.tuyaus.com",
+        "cloud:openapi-ueaz.tuyaus.com",
+        "cloud:openapi.tuyaeu.com",
+        "cloud:openapi-ueaz.tuyaeu.com",
+        "cloud:openapi.tuyain.com",
+        "cloud:openapi-sg.iotbing.com",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/tuya-v1.0.0/tuya-1.0.0.mhplugin",
+      "sha256": "3a11b0aa2d233fdac3e12f8904f7800219829bacd553cbd439c6a22a1b8b9511",
+      "size": 61208,
+      "tag": "tuya-v1.0.0",
+      "releasedAt": "2026-12-26T14:48:51Z",
       "source": "official"
     }
   ]
