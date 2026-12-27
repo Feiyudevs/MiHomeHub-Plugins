@@ -1,11 +1,64 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T14:48:51Z",
+  "generatedAt": "2026-12-27T11:08:39Z",
   "revoked": [],
   "plugins": [
     {
+      "id": "csg-south",
+      "name": "南方电网（南网在线）",
+      "visibility": "public",
+      "description": "南方电网（南网在线）电费查询：支持查询余额欠费、逐日电量、年度账单与缴费记录。",
+      "author": "Feiyu",
+      "contributors": [
+        "Feiyu"
+      ],
+      "version": "1.0.1",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "csharp",
+      "sdkVersion": "1.0.0",
+      "didPrefix": "csg-south:",
+      "categories": [
+        "other"
+      ],
+      "capabilities": "service",
+      "confirmation": false,
+      "auth": [
+        {
+          "key": "phone",
+          "type": "text",
+          "label": "手机号",
+          "required": true,
+          "placeholder": "输入南网在线绑定的手机号",
+          "help": "填写登录南网在线的手机号，先点「获取验证码」再填收到的短信验证码"
+        },
+        {
+          "key": "smsCode",
+          "type": "text",
+          "label": "短信验证码",
+          "required": true,
+          "placeholder": "输入短信验证码"
+        }
+      ],
+      "authActions": {
+        "key": "sendCode",
+        "label": "获取验证码"
+      },
+      "permissions": [
+        "cloud:95598.csg.cn",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/csg-south-v1.0.1/csg-south-1.0.1.mhplugin",
+      "sha256": "46a0f6c47f8323fa2ec1dbc0328c2feb576fbfee136de7627d7507f23c4356d2",
+      "size": 60035,
+      "tag": "csg-south-v1.0.1",
+      "releasedAt": "2026-12-27T11:08:39Z",
+      "source": "official"
+    },
+    {
       "id": "gree",
       "name": "格力",
+      "visibility": "public",
       "description": "格力空调接入：支持发现并控制家中的格力空调。",
       "author": "Feiyu",
       "contributors": [
@@ -20,6 +73,7 @@
       "categories": [
         "ac"
       ],
+      "capabilities": null,
       "confirmation": true,
       "auth": [
         {
@@ -90,6 +144,7 @@
           "help": "局域网广播被挡住时，填空调 IP 手动发现"
         }
       ],
+      "authActions": null,
       "permissions": [
         "lan:broadcast",
         "lan:udp:7000",
@@ -114,19 +169,66 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/gree-v1.0.0/gree-1.0.0.mhplugin",
-      "sha256": "668a3f32d57382972dad0c4d97cb75a123abfdf753700a00ec82ba3e66862170",
-      "size": 70196,
+      "sha256": "f84c7a74e73c57e49ae07b99874a071799080b8c47496c506eb22b4fa0fdb167",
+      "size": 70189,
       "tag": "gree-v1.0.0",
-      "releasedAt": "2026-12-26T14:48:51Z",
+      "releasedAt": "2026-12-27T11:08:39Z",
+      "source": "official"
+    },
+    {
+      "id": "guizhou-gas",
+      "name": "贵州燃气",
+      "visibility": "public",
+      "description": "贵州燃气查询：支持查询燃气户号、余额应缴、月度账单与缴费记录。",
+      "author": "Feiyu",
+      "contributors": [
+        "Feiyu"
+      ],
+      "version": "1.0.1",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "csharp",
+      "sdkVersion": "1.0.0",
+      "didPrefix": "guizhou-gas:",
+      "categories": [
+        "other"
+      ],
+      "capabilities": "service",
+      "confirmation": false,
+      "auth": [
+        {
+          "key": "callback",
+          "type": "text",
+          "label": "回调链接",
+          "required": true,
+          "placeholder": "微信授权后跳转的页面链接，粘贴到这里",
+          "help": "先点「获取授权链接」并复制到微信「文件传输助手」里打开授权，再把跳转后的页面链接粘贴回来点「登录并绑定」"
+        }
+      ],
+      "authActions": {
+        "key": "authorizeLink",
+        "label": "获取授权链接"
+      },
+      "permissions": [
+        "cloud:bc.shulianhuiyun.com",
+        "cloud:open.weixin.qq.com",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/guizhou-gas-v1.0.1/guizhou-gas-1.0.1.mhplugin",
+      "sha256": "2d7c265b040259441448976f1dba436748887879bd8e1f35e1135dd982852b3e",
+      "size": 61971,
+      "tag": "guizhou-gas-v1.0.1",
+      "releasedAt": "2026-12-27T11:08:39Z",
       "source": "official"
     },
     {
       "id": "haier",
       "name": "海尔",
-      "description": "海尔智家设备接入：手机号 + 密码（或刷新令牌）登录官方云，云端同步设备，控制走 WebSocket 网关。",
-      "author": "MiHomeHub",
+      "visibility": "public",
+      "description": "海尔智家设备接入：支持空调、洗衣机、干衣机、蒸烤箱、冰箱、热水器、洗碗机、窗帘等设备。",
+      "author": "Feiyu",
       "contributors": [
-        "MiHomeHub"
+        "Feiyu"
       ],
       "version": "1.0.0",
       "license": "GPL-3.0-only",
@@ -145,6 +247,7 @@
         "curtain",
         "other"
       ],
+      "capabilities": null,
       "confirmation": false,
       "auth": [
         {
@@ -196,6 +299,7 @@
           ]
         }
       ],
+      "authActions": null,
       "permissions": [
         "cloud:zj.haier.net",
         "cloud:ha.haier.net",
@@ -203,15 +307,16 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/haier-v1.0.0/haier-1.0.0.mhplugin",
-      "sha256": "3d5482ee591a56d9fb5f0f0526151b20f6ff3196d14e39e4cc4c7fbfc73552be",
-      "size": 60743,
+      "sha256": "df6dbefa62440f149e4a9c418f264db33d9c2617c7f99d458612a8a966ca8874",
+      "size": 60757,
       "tag": "haier-v1.0.0",
-      "releasedAt": "2026-12-26T14:48:51Z",
+      "releasedAt": "2026-12-27T11:08:39Z",
       "source": "official"
     },
     {
       "id": "midea",
       "name": "美的",
+      "visibility": "public",
       "description": "美的美居设备接入：支持空调、洗衣机、干衣机、蒸烤箱、冰箱、热水器等美的设备。",
       "author": "Feiyu",
       "contributors": [
@@ -232,6 +337,7 @@
         "water-heater",
         "other"
       ],
+      "capabilities": null,
       "confirmation": true,
       "auth": [
         {
@@ -256,6 +362,7 @@
           "help": "局域网广播被路由器挡住时，填设备 IP 手动发现"
         }
       ],
+      "authActions": null,
       "permissions": [
         "lan:broadcast",
         "lan:udp:6445",
@@ -266,21 +373,22 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/midea-v1.0.0/midea-1.0.0.mhplugin",
-      "sha256": "d1384d29135ace976c3e6b809f735a0f62c89cbd219a50f6719c12205f1d1726",
+      "sha256": "1f18e8b4c1c5656744546fa7a6818a12f6cc4b0c5a56da87a76b27019bdadee4",
       "size": 99184,
       "tag": "midea-v1.0.0",
-      "releasedAt": "2026-12-26T14:48:51Z",
+      "releasedAt": "2026-12-27T11:08:39Z",
       "source": "official"
     },
     {
       "id": "roborock",
       "name": "石头",
+      "visibility": "public",
       "description": "石头扫地机、洗地机接入：支持发现并控制家中的石头扫地机与洗地机。",
       "author": "Feiyu",
       "contributors": [
         "Feiyu"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "license": "GPL-3.0-only",
       "minHostVersion": "1.1.8",
       "runtime": "csharp",
@@ -290,6 +398,7 @@
         "vacuum",
         "mopping-machine"
       ],
+      "capabilities": null,
       "confirmation": true,
       "auth": [
         {
@@ -308,6 +417,10 @@
           "placeholder": "6 位数字验证码"
         }
       ],
+      "authActions": {
+        "key": "send_code",
+        "label": "发送验证码"
+      },
       "permissions": [
         "lan:broadcast",
         "lan:udp:58866",
@@ -324,20 +437,79 @@
         "cloud:mqtt-ru.roborock.com",
         "storage"
       ],
-      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/roborock-v1.0.0/roborock-1.0.0.mhplugin",
-      "sha256": "6b56f835d5567da79888675d513e306f64591298206d76b7da875eea889f6604",
-      "size": 72789,
-      "tag": "roborock-v1.0.0",
-      "releasedAt": "2026-12-26T14:48:51Z",
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/roborock-v1.0.1/roborock-1.0.1.mhplugin",
+      "sha256": "ef41c46f89f0cb4e64889489fa068a6e05d8706c5a7f89e73af7489b132604ff",
+      "size": 80317,
+      "tag": "roborock-v1.0.1",
+      "releasedAt": "2026-12-27T11:08:39Z",
+      "source": "official"
+    },
+    {
+      "id": "state-grid",
+      "name": "国家电网（95598）",
+      "visibility": "public",
+      "description": "国家电网（95598）电费查询：支持查询余额欠费、年度账单与逐日电量。",
+      "author": "Feiyu",
+      "contributors": [
+        "Feiyu"
+      ],
+      "version": "1.0.1",
+      "license": "GPL-3.0-only",
+      "minHostVersion": "1.1.8",
+      "runtime": "csharp",
+      "sdkVersion": "1.0.0",
+      "didPrefix": "state-grid:",
+      "categories": [
+        "other"
+      ],
+      "capabilities": "service",
+      "confirmation": false,
+      "auth": [
+        {
+          "key": "account",
+          "type": "text",
+          "label": "网上国网账号 / 手机号",
+          "required": true,
+          "placeholder": "输入账号或手机号"
+        },
+        {
+          "key": "password",
+          "type": "password",
+          "label": "密码",
+          "required": true,
+          "placeholder": "输入登录密码",
+          "help": "密码由插件加密保存在宿主凭据里，会话过期时自动重登"
+        },
+        {
+          "key": "smsCode",
+          "type": "text",
+          "label": "短信验证码（新设备验证时填）",
+          "required": false,
+          "placeholder": "首次登录需要短信验证时填入",
+          "help": "首次在新设备登录时国网会发短信验证码；填入后再次点「登录并绑定」即可（清空验证码再点可重新发送）"
+        }
+      ],
+      "authActions": null,
+      "permissions": [
+        "cloud:www.95598.cn",
+        "cloud:csc-service.sgcc.com.cn",
+        "storage"
+      ],
+      "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/state-grid-v1.0.1/state-grid-1.0.1.mhplugin",
+      "sha256": "34b53010f7c55abc16fe913c85c8655016e947949ef636c431805f598fd71b6d",
+      "size": 2732222,
+      "tag": "state-grid-v1.0.1",
+      "releasedAt": "2026-12-27T11:08:39Z",
       "source": "official"
     },
     {
       "id": "tuya",
       "name": "涂鸦",
-      "description": "涂鸦 / 智能生活设备接入：云端拿设备清单与功能点表，控制走涂鸦 OpenAPI，支持灯、开关、插座、空调、净化器与喂食器。",
-      "author": "MiHomeHub",
+      "visibility": "public",
+      "description": "涂鸦 / 智能生活设备接入：支持灯、开关、插座、空调、净化器、加湿器、除湿器、喂食器、传感器、窗帘、热水器等设备。",
+      "author": "Feiyu",
       "contributors": [
-        "MiHomeHub"
+        "Feiyu"
       ],
       "version": "1.0.0",
       "license": "GPL-3.0-only",
@@ -358,6 +530,7 @@
         "water-heater",
         "other"
       ],
+      "capabilities": null,
       "confirmation": false,
       "auth": [
         {
@@ -419,6 +592,7 @@
           ]
         }
       ],
+      "authActions": null,
       "permissions": [
         "cloud:openapi.tuyacn.com",
         "cloud:openapi.tuyaus.com",
@@ -430,10 +604,10 @@
         "storage"
       ],
       "downloadUrl": "https://github.com/Feiyudevs/MiHomeHub-Plugins/releases/download/tuya-v1.0.0/tuya-1.0.0.mhplugin",
-      "sha256": "3a11b0aa2d233fdac3e12f8904f7800219829bacd553cbd439c6a22a1b8b9511",
-      "size": 61208,
+      "sha256": "d9e5e70a95680391a544ddff14c474213ec08801b41376832ed7f3ab951cd060",
+      "size": 61202,
       "tag": "tuya-v1.0.0",
-      "releasedAt": "2026-12-26T14:48:51Z",
+      "releasedAt": "2026-12-27T11:08:39Z",
       "source": "official"
     }
   ]
